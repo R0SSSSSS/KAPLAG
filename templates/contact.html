@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta htto-equiv="X-UA" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal </title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/contact.css') }}">
+    <script src="https://kit.fontawesome.com/a4e18a77fe.js" crossorigin="anonymous"></script>
+</head>
+<body>
+<div id="header">
+    <div class="container">
+        <nav>
+            <img src="static/css/image/logo.gif" class="logo">
+            <ul id="sidemenu">
+                <li><a href={{ url_for('index') }}>Home</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="#services">Service</a></li>
+                <li><a href="#portfolio">Works</a></li>
+                <li><a href="#contact">Contact</a></li>
+                <i class="fas fa-xmark" onclick="closemenu()"></i>
+            </ul>
+            <i class="fas fa-bars" onclick="openmenu()"></i>
+        </nav>
+        <div class="header-text">
+            <p>ADMINS</p>
+            <h1>Hi, im <span>Gian Ross Ruperez </span><br>From Cayawan Malimono SDN</h1>
+        </div>
+    </div>
+</div>
+
+
+
+<div id="about">
+    <div class="container">
+        <div class="row">
+            <div class="about-col-1">
+                <img src="static/css/image/user.jpg">
+            </div>
+            <div class="about-col-2">
+                <h1 class="sub-tittle">About Me</h1>
+                <p>I a passionate and creative individual who 
+                    enjoys exploring new ideas and learning new things every day. 
+                    and love working on projects that challenge me to think critically 
+                    and grow both personally and professionally. In my free time, 
+                    i enjoy listening to music, spending time outdoors, 
+                    and connecting with people who share the same interests. 
+                    and believe in staying curious, working hard, 
+                    and always striving to be a better version of ourselves.
+                </p>
+
+                <div class="tab-tittles">
+                    <p class="tab-links active-link" onclick="opentab('skills')">Skills</p>
+                    <p class="tab-links" onclick="opentab('experience')">Experience</p>
+                    <p class="tab-links" onclick="opentab('education')">Education</p>
+                </div>
+                <div class="tab-contents active-tab" id="skills">
+                    <ul>
+                        <li><span>UI/UX</span><br>Designing Web/App interfaces</li>
+                        <li><span>Web Dev</span><br>Web/App Dev</li>
+                        <li><span>App Dev</span><br>Building Android/iOS apps</li>
+                    </ul>
+                </div>
+                <div class="tab-contents" id="experience">
+                    <ul>
+                        <li><span>2021 - current</span><br>UI/UX Design Training at ET Institute</li>
+                        <li><span>2019 - 2021</span><br>Team lead at starApp LLC.</li>
+                        <li><span>2017 - 2019</span><br>UI/UX Design Executive at Coin Digital
+                        Ltd.</li>
+                        <li><span>2016 - 2017</span><br>Internship at ekart eCommerce.</li>
+                    </ul>
+                </div>
+                <div class="tab-contents" id="education">
+                    <ul>    
+                        <li><span>2023</span><br>Malimono National Senior High School.</li>
+                        <li><span>2021</span><br>Malimono National High School.</li>
+                        <li><span>2016</span><br>Cayawan Elemntary School.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div id="services">
+    <div class="container">
+        <h1 class="sub-tittle">My Services</h1>
+        <div class="services-list">
+            <div>
+                <i class="fa-solid fa-code"></i>
+                <h2>Web Design</h2>
+                <p>Im a web designer who loves creating visually appealing and user-friendly websites. 
+                    My goal is to turn ideas into clean, responsive, and functional designs that work 
+                    seamlessly across all devices. I enjoy blending creativity with technical skills to 
+                    build websites that not only look great but also provide a smooth browsing experience 
+                    for every user.</p>
+                <a href="#">learn more</a>   
+            </div>
+            <div>
+                <i class="fa-solid fa-crop"></i>
+                <h2>UI/UX Design</h2>
+                <p>As a UI/UX designer, I focus on crafting intuitive and engaging user experiences. 
+                    Im passionate about understanding user behavior and using design principles to 
+                    create interfaces that are both beautiful and easy to navigate. I believe good design 
+                    is not just about visuals—its about solving problems and making technology feel simple 
+                    and human.</p>
+                <a href="#">learn more</a>   
+            </div>
+            <div>
+                <i class="fa-brands fa-app-store"></i>
+                <h2>App Design</h2>
+                <p>I’m an app designer dedicated to creating mobile applications 
+                    that are both visually striking and highly functional. I love designing layouts 
+                    that enhance usability while maintaining a modern and cohesive style. My process involves 
+                    research, wireframing, and prototyping to ensure that every app I design meets the needs of 
+                    users and delivers a great experience from start to finish.</p>
+                <a href="#">learn more</a>   
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<div id="portfolio">
+    <div class="container">
+        <h1 class="sub-tittle">My Work</h1>
+        <div class="work-list">
+            <div class="work">
+                <img src="static/css/image/work-1.jpg">
+                <div class="layer">
+                    <h3>Web Designing</h3>
+                    <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. 
+                    Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+                    <a href="#"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+                </div>
+            </div>
+            <div class="work">
+                <img src="static/css/image/work-2.jpg">
+                <div class="layer">
+                    <h3>UI/UX Designing</h3>
+                    <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. 
+                    Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+                    <a href="#"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+                </div>
+            </div>
+            <div class="work">
+                <img src="static/css/image/work-3.jpg">
+                <div class="layer">
+                    <h3>Web Dev</h3>
+                    <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. 
+                    Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+                    <a href="#"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+                </div>
+            </div>
+        </div>
+        <a href="#" class="btn">See More</a>
+    </div>
+</div>
+
+
+
+<div id="contact">
+    <div class="container">
+        <div class="row">
+            <div class="contact-left">
+                <h1 class="sub-title">Contact Me</h1>
+                <p><i class="fa-solid fa-paper-plane"></i> gruperez@ssct.edu.ph</p>
+                <p><i class="fa-solid fa-phone"></i> 09518388101</p>
+                <div class="social-icons">
+                    <a href="https://www.facebook.com/gianross.ruperez.5/"><i class="fa-brands fa-facebook"></i></a>
+                    <a href="https://x.com/Kidkujirai11?t=Q7O4zLEZfT0UCfHgiilBSQ&s=09"><i class="fa-brands fa-twitter-square"></i></a>
+                    <a href="https://www.instagram.com/kid_kujirai/"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="https://www.linkedin.com/in/gian-ross-8b83682bb?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app"><i class="fa-brands fa-linkedin"></i></a>
+                </div>
+                <a href="images/my-cv.pdf" download class="btn btn2">Download CV</a>
+            </div>
+            <div class="contact-right">
+                <form>
+                    <input type="text" name="Name" placeholder="Your Name" required>
+                    <input type="email" name="email" placeholder="Your Email" required>
+                    <textarea name="Message" rows="6" placeholder="Your Message"></textarea>
+                    <button type="submit" class="btn btn2">SUBMIT</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="copyright">
+        <p>Copyright © Unifinds. Made with <i class="fa-solid fa-heart"></i></p>
+    </div>
+</div>   
+
+
+<script>
+
+    var tablinks = document.getElementsByClassName("tab-links")
+    var tabcontents = document.getElementsByClassName("tab-contents")
+
+    function opentab(tabname){
+        for(tablink of tablinks){
+            tablink.classList.remove("active-link");
+        }
+        for(tabcontent of tabcontents){
+            tabcontent.classList.remove("active-tab");
+        }
+        event.currentTarget.classList.add("active-link");
+        document.getElementById(tabname).classList.add("active-tab");
+    }
+
+</script>
+
+<script>
+    var sidemenu = document.getElementById("sidemenu");
+
+    function openmenu(){
+        sidemenu.style.right = "0";
+    }
+    function closemenu(){
+        sidemenu.style.right = "-200px";
+    }
+</script>
+
+</body>
+</html>

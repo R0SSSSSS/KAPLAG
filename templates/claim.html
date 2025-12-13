@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block content %}
+  <h2>Claim — {{ item.title }}</h2>
+  <form method="post" class="form">
+    <label>Your name <input name="claimant_name" required></label>
+    <p>Submitting a claim will notify the reporter (you will need to contact them manually in this simple demo).</p>
+    <button type="submit">Submit Claim</button>
+  </form>
+{% endblock %}

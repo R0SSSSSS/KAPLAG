@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block content %}
+  <article class="item-detail">
+    <h2>{{ item.title }}</h2>
+    <p class="meta">{{ item.status }} — {{ item.location }}</p>
+    {% if item.image %}
+      <img src="{{ url_for('uploaded_file', filename=item.image) }}" alt="{{ item.title }}">
+    {% endif %}
+    <div class="desc">
+      <p>{{ item.description }}</p>
+      <p><strong>Reported by:</strong> {{ item.reporter_name or 'Unknown' }}</p>
+      <p><strong>Contact:</strong> {{ item.reporter_contact or '—' }}</p>
+      <p><strong>Reported at:</strong> {{ item.reported_at }}</p>
+      {% if not item.claimed %}
+        <a class="btn" href="{{ url_for('claim', item_id=item.id) }}">Claim this item</a>
+      {% else %}
+        <p><strong>Claimed by:</strong> {{ item.claimant_name }} at {{ item.claimed_at }}</p>
+      {% endif %}
+    </div>
+  </article>
+{% endblock %}
