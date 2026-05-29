@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block title %}Report Item{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center animate-fade-in">
+    <div class="col-lg-8">
+        <div class="glass-card">
+            <div class="text-center mb-4">
+                <i class="fas fa-plus-circle fa-3x mb-3"
+                    style="background: var(--primary-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;"></i>
+                <h2 class="fw-bold">Report Lost or Found Item</h2>
+                <p class="text-secondary">Help reunite items with their owners</p>
+            </div>
+
+            <form method="POST" action="{{ url_for('report') }}" enctype="multipart/form-data">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="status" class="form-label"><i class="fas fa-tag me-2"></i>Item Status *</label>
+                        <select class="form-select" id="status" name="status" required>
+                            <option value="lost">🔴 I Lost This Item</option>
+                            <option value="found">🟢 I Found This Item</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label for="category" class="form-label"><i class="fas fa-folder me-2"></i>Category</label>
+                        <select class="form-select" id="category" name="category">
+                            <option value="">Select Category</option>
+                            <option value="Electronics">📱 Electronics</option>
+                            <option value="Documents">📄 Documents</option>
+                            <option value="Keys">🔑 Keys</option>
+                            <option value="Wallet">💳 Wallet/Purse</option>
+                            <option value="Clothing">👕 Clothing</option>
+                            <option value="Jewelry">💍 Jewelry</option>
+                            <option value="Bags">🎒 Bags</option>
+                            <option value="Books">📚 Books</option>
+                            <option value="Other">📦 Other</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="title" class="form-label"><i class="fas fa-heading me-2"></i>Item Title *</label>
+                    <input type="text" class="form-control" id="title" name="title"
+                        placeholder="e.g., Blue iPhone 14 Pro" required>
+                </div>
+
+                <div class="mb-3">
+                    <label for="description" class="form-label"><i
+                            class="fas fa-align-left me-2"></i>Description</label>
+                    <textarea class="form-control" id="description" name="description" rows="4"
+                        placeholder="Provide as many details as possible - color, brand, distinguishing features, etc."></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label for="location" class="form-label"><i class="fas fa-map-marker-alt me-2"></i>Location</label>
+                    <input type="text" class="form-control" id="location" name="location"
+                        placeholder="Where was the item lost or found?">
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="reporter_name" class="form-label"><i class="fas fa-user me-2"></i>Your Name
+                            *</label>
+                        <input type="text" class="form-control" id="reporter_name" name="reporter_name"
+                            placeholder="Enter your name" required>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label for="reporter_contact" class="form-label"><i class="fas fa-envelope me-2"></i>Your Email
+                            *</label>
+                        <input type="email" class="form-control" id="reporter_contact" name="reporter_contact"
+                            placeholder="Enter your email" required>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="image" class="form-label"><i class="fas fa-camera me-2"></i>Upload Image</label>
+                    <input type="file" class="form-control" id="image" name="image" accept="image/*">
+                    <small class="text-secondary">Accepted formats: PNG, JPG, JPEG, GIF (max 5MB)</small>
+                </div>
+
+                <div class="d-flex gap-3">
+                    <button type="submit" class="btn btn-primary-gradient flex-grow-1">
+                        <i class="fas fa-paper-plane me-2"></i>Submit Report
+                    </button>
+                    <a href="{{ url_for('index') }}" class="btn btn-danger-gradient">
+                        <i class="fas fa-times me-2"></i>Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

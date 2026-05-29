@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Logs{% endblock %}
+
+{% block content %}
+<div class="animate-fade-in">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="fas fa-history me-2" style="color: #667eea;"></i>Activity Logs</h2>
+            <p class="text-secondary mb-0">View all system activity</p>
+        </div>
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-primary-gradient">
+            <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+        </a>
+    </div>
+
+    <div class="glass-card">
+        {% if logs %}
+        <div class="table-responsive">
+            <table class="table table-dark table-hover" style="background: transparent;">
+                <thead>
+                    <tr style="border-color: rgba(255,255,255,0.1);">
+                        <th>ID</th>
+                        <th>Action</th>
+                        <th>User</th>
+                        <th>Item ID</th>
+                        <th>Timestamp</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in logs %}
+                    <tr style="border-color: rgba(255,255,255,0.1);">
+                        <td>#{{ log.id }}</td>
+                        <td>
+                            <span class="badge bg-primary">{{ log.action }}</span>
+                        </td>
+                        <td>{{ log.user or 'N/A' }}</td>
+                        <td>
+                            {% if log.item_id %}
+                            <a href="{{ url_for('item_detail', item_id=log.item_id) }}" class="text-decoration-none">
+                                #{{ log.item_id }}
+                            </a>
+                            {% else %}
+                            N/A
+                            {% endif %}
+                        </td>
+                        <td>{{ log.timestamp.strftime('%Y-%m-%d %H:%M:%S') if log.timestamp else 'N/A' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-clipboard-list fa-3x mb-3 text-secondary"></i>
+            <h5>No Logs Yet</h5>
+            <p class="text-secondary">There are no activity logs recorded.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

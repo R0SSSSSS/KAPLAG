@@ -1,0 +1,61 @@
+<mxfile host="65bd71144e">
+    <diagram name="Flask Architecture" id="vASTMrpXwn5qwiYIsnb7">
+        <mxGraphModel dx="702" dy="563" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" background="#FFFFFF" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="7jTAnYPM2E3m3wjAu_jY-30" value="User (Browser / Mobile)" style="rounded=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontColor=#000000;" parent="1" vertex="1">
+                    <mxGeometry x="330" y="40" width="160" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="7jTAnYPM2E3m3wjAu_jY-31" value="Flask Application" style="rounded=1;fillColor=#E1D5E7;strokeColor=#9673A6;" parent="1" vertex="1">
+                    <mxGeometry x="290" y="140" width="240" height="280" as="geometry"/>
+                </mxCell>
+                <mxCell id="7jTAnYPM2E3m3wjAu_jY-32" value="Index / Search" style="rounded=1;fillColor=#F8CECC;strokeColor=#B85450;fontSize=11;fontColor=#000000;" parent="7jTAnYPM2E3m3wjAu_jY-31" vertex="1">
+                    <mxGeometry x="10" y="9.333333333333332" width="220" height="28.000000000000004" as="geometry"/>
+                </mxCell>
+                <mxCell id="7jTAnYPM2E3m3wjAu_jY-33" value="Report Item (Upload + Verification)" style="rounded=1;fillColor=#F8CECC;strokeColor=#B85450;fontSize=11;fontColor=#000000;" parent="7jTAnYPM2E3m3wjAu_jY-31" vertex="1">
+                    <mxGeometry x="10" y="46.66666666666667" width="220" height="28.000000000000004" as="geometry"/>
+                </mxCell>
+                <mxCell id="7jTAnYPM2E3m3wjAu_jY-34" value="Claim Item" style="rounded=1;fillColor=#F8CECC;strokeColor=#B85450;fontSize=11;fontColor=#000000;" parent="7jTAnYPM2E3m3wjAu_jY-31" vertex="1">
+                    <mxGeometry x="10" y="84.00000000000001" width="220" height="28.000000000000004" as="geometry"/>
+                </mxCell>
+                <mxCell id="7jTAnYPM2E3m3wjAu_jY-35" value="User Login / Register" style="rounded=1;fillColor=#F8CECC;strokeColor=#B85450;fontSize=11;fontColor=#000000;" parent="7jTAnYPM2E3m3wjAu_jY-31" vertex="1">
+                    <mxGeometry x="10" y="121.33333333333334" width="220" height="28.000000000000004" as="geometry"/>
+                </mxCell>
+                <mxCell id="7jTAnYPM2E3m3wjAu_jY-36" value="Profile Page" style="rounded=1;fillColor=#F8CECC;strokeColor=#B85450;fontSize=11;fontColor=#000000;" parent="7jTAnYPM2E3m3wjAu_jY-31" vertex="1">
+                    <mxGeometry x="10" y="158.66666666666666" width="220" height="28.000000000000004" as="geometry"/>
+                </mxCell>
+                <mxCell id="7jTAnYPM2E3m3wjAu_jY-37" value="Admin Login" style="rounded=1;fillColor=#F8CECC;strokeColor=#B85450;fontSize=11;fontColor=#000000;" parent="7jTAnYPM2E3m3wjAu_jY-31" vertex="1">
+                    <mxGeometry x="10" y="196.00000000000003" width="220" height="28.000000000000004" as="geometry"/>
+                </mxCell>
+                <mxCell id="7jTAnYPM2E3m3wjAu_jY-38" value="Admin Dashboard" style="rounded=1;fillColor=#F8CECC;strokeColor=#B85450;fontSize=11;fontColor=#000000;" parent="7jTAnYPM2E3m3wjAu_jY-31" vertex="1">
+                    <mxGeometry x="10" y="233.33333333333334" width="220" height="28.000000000000004" as="geometry"/>
+                </mxCell>
+                <mxCell id="7jTAnYPM2E3m3wjAu_jY-39" value="Admin Logs" style="rounded=1;fillColor=#F8CECC;strokeColor=#B85450;fontSize=11;fontColor=#000000;" parent="7jTAnYPM2E3m3wjAu_jY-31" vertex="1">
+                    <mxGeometry x="10" y="270.66666666666663" width="220" height="28.000000000000004" as="geometry"/>
+                </mxCell>
+                <mxCell id="7jTAnYPM2E3m3wjAu_jY-40" value="MySQL Database" style="rounded=1;fillColor=#FFE6CC;strokeColor=#D79B00;fontColor=#000000;" parent="1" vertex="1">
+                    <mxGeometry x="90" y="440" width="160" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="7jTAnYPM2E3m3wjAu_jY-41" value="Uploads Folder (Images)" style="rounded=1;fillColor=#E2F0D9;strokeColor=#82B366;fontColor=#000000;" parent="1" vertex="1">
+                    <mxGeometry x="330" y="520" width="160" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="7jTAnYPM2E3m3wjAu_jY-42" value="SMTP Mail Server" style="rounded=1;fillColor=#FDE9D9;strokeColor=#C65911;fontColor=#000000;" parent="1" vertex="1">
+                    <mxGeometry x="650" y="450" width="160" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="7jTAnYPM2E3m3wjAu_jY-43" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#000000;" parent="1" source="7jTAnYPM2E3m3wjAu_jY-30" target="7jTAnYPM2E3m3wjAu_jY-31" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="7jTAnYPM2E3m3wjAu_jY-44" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#000000;" parent="1" source="7jTAnYPM2E3m3wjAu_jY-31" target="7jTAnYPM2E3m3wjAu_jY-40" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="7jTAnYPM2E3m3wjAu_jY-45" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#000000;" parent="1" source="7jTAnYPM2E3m3wjAu_jY-31" target="7jTAnYPM2E3m3wjAu_jY-41" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="7jTAnYPM2E3m3wjAu_jY-46" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#000000;" parent="1" source="7jTAnYPM2E3m3wjAu_jY-31" target="7jTAnYPM2E3m3wjAu_jY-42" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>

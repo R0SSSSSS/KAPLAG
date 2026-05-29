@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net">
+  <diagram name="Flask Architecture" id="flask_architecture">
+    <mxGraphModel dx="1000" dy="700" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        
+        <!-- User -->
+        <mxCell id="2" value="User (Browser / Mobile)" style="rounded=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;" vertex="1" parent="1">
+          <mxGeometry x="380" y="40" width="160" height="60" as="geometry"/>
+        </mxCell>
+        
+        <!-- Flask Application -->
+        <mxCell id="3" value="Flask Application" style="rounded=1;fillColor=#E1D5E7;strokeColor=#9673A6;" vertex="1" parent="1">
+          <mxGeometry x="340" y="140" width="240" height="300" as="geometry"/>
+        </mxCell>
+        
+        <!-- Flask components inside -->
+        <mxCell id="4" value="Index / Search" style="rounded=1;fillColor=#F8CECC;strokeColor=#B85450;fontSize=11;" vertex="1" parent="3">
+          <mxGeometry x="10" y="10" width="220" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="5" value="Report Item (Upload + Verification)" style="rounded=1;fillColor=#F8CECC;strokeColor=#B85450;fontSize=11;" vertex="1" parent="3">
+          <mxGeometry x="10" y="50" width="220" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="6" value="Claim Item" style="rounded=1;fillColor=#F8CECC;strokeColor=#B85450;fontSize=11;" vertex="1" parent="3">
+          <mxGeometry x="10" y="90" width="220" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="7" value="User Login / Register" style="rounded=1;fillColor=#F8CECC;strokeColor=#B85450;fontSize=11;" vertex="1" parent="3">
+          <mxGeometry x="10" y="130" width="220" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="8" value="Profile Page" style="rounded=1;fillColor=#F8CECC;strokeColor=#B85450;fontSize=11;" vertex="1" parent="3">
+          <mxGeometry x="10" y="170" width="220" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="9" value="Admin Login" style="rounded=1;fillColor=#F8CECC;strokeColor=#B85450;fontSize=11;" vertex="1" parent="3">
+          <mxGeometry x="10" y="210" width="220" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="10" value="Admin Dashboard" style="rounded=1;fillColor=#F8CECC;strokeColor=#B85450;fontSize=11;" vertex="1" parent="3">
+          <mxGeometry x="10" y="250" width="220" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="11" value="Admin Logs" style="rounded=1;fillColor=#F8CECC;strokeColor=#B85450;fontSize=11;" vertex="1" parent="3">
+          <mxGeometry x="10" y="290" width="220" height="30" as="geometry"/>
+        </mxCell>
+        
+        <!-- MySQL Database -->
+        <mxCell id="12" value="MySQL Database" style="rounded=1;fillColor=#FFE6CC;strokeColor=#D79B00;" vertex="1" parent="1">
+          <mxGeometry x="140" y="460" width="160" height="60" as="geometry"/>
+        </mxCell>
+        
+        <!-- Upload Folder -->
+        <mxCell id="13" value="Uploads Folder (Images)" style="rounded=1;fillColor=#E2F0D9;strokeColor=#82B366;" vertex="1" parent="1">
+          <mxGeometry x="360" y="460" width="160" height="60" as="geometry"/>
+        </mxCell>
+        
+        <!-- SMTP Server -->
+        <mxCell id="14" value="SMTP Mail Server" style="rounded=1;fillColor=#FDE9D9;strokeColor=#C65911;" vertex="1" parent="1">
+          <mxGeometry x="580" y="460" width="160" height="60" as="geometry"/>
+        </mxCell>
+        
+        <!-- Connections -->
+        <mxCell id="15" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#000000;" edge="1" parent="1" source="2" target="3">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="16" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#000000;" edge="1" parent="1" source="3" target="12">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="17" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#000000;" edge="1" parent="1" source="3" target="13">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="18" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#000000;" edge="1" parent="1" source="3" target="14">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
