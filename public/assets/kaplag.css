@@ -198,3 +198,5 @@ summary { display:list-item }
   .tabs a { padding:9px }
 }
 @media(prefers-reduced-motion:reduce) { * { transition:none!important } .card:hover { transform:none } }
+
+.btn:disabled { opacity:.65; cursor:not-allowed }

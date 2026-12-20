@@ -24,6 +24,7 @@
     <h1>{{ heading }}</h1>
     <p>{{ subtitle }}</p>
     {{ notices() }}
+    {% if config.SETUP_PENDING %}<div class="notice" role="status">Preview only. Account access will open once the site administrator finishes setup.</div>{% endif %}
     <form class="stack" method="post">
       {{ csrf() }}
       {% if mode=='register' %}{{ input('name','Full name',placeholder='Your name',auto='name') }}{% endif %}
@@ -36,7 +37,7 @@
       {% endif %}
       {% if mode=='reset' %}{{ input('confirm_password','Confirm password','password',auto='new-password',limit=128) }}{% endif %}
       {% if mode=='login' %}<a class="forgot" href="/forgot-password">Forgot password?</a>{% endif %}
-      <button class="btn wide">{{ action }}{{ icon('arrow') }}</button>
+      <button class="btn wide" {% if config.SETUP_PENDING %}disabled{% endif %}>{{ action }}{{ icon('arrow') }}</button>
     </form>
     {% if mode=='login' %}
       <p class="center">New to Kaplag? <a href="/register">Create an account</a></p>

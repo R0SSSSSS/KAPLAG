@@ -15,8 +15,8 @@ load_dotenv()
 app = Flask(__name__, static_folder="public", static_url_path="")
 deployed = os.getenv("VERCEL") == "1"
 secret = os.getenv("SECRET_KEY")
-if deployed and not secret:
-    raise RuntimeError("Set SECRET_KEY in the Vercel environment and redeploy.")
+configured = bool(secret and all(os.getenv(k) for k in ("DB_HOST", "DB_NAME", "DB_USER", "DB_PASSWORD")))
+app.config["SETUP_PENDING"] = deployed and not configured
 
 
 def flag(name, default="false"):
@@ -46,6 +46,8 @@ for module in (accounts, reports, admin):
 def require_login():
     if request.endpoint is None or request.endpoint == "static":
         return
+    if app.config["SETUP_PENDING"] and request.method not in ("GET", "HEAD", "OPTIONS"):
+        return render_template("error.html", code=503, message="Sign-in is paused until setup is complete."), 503
     if request.blueprint == "accounts":
         return
     if request.blueprint == "admin":

@@ -132,8 +132,8 @@ def claim(item_id):
         return redirect(url_for("reports.detail", item_id=item_id))
     if request.method == "POST":
         name = field("claimant_name")
-        if not 1 <= len(name) <= 150:
-            flash("Enter your name to continue.", "error")
+        if not 1 <= len(name) <= 150 or not request.form.get("confirmed"):
+            flash("Enter your name and confirm you’re ready to close this report.", "error")
             return render_template("claim.html", item=item), 400
         changed = db.write("UPDATE items SET claimed=1,claimant_name=%s,claimed_at=NOW() "
                            "WHERE id=%s AND claimed=0 AND approved=1", (name, item_id))
