@@ -48,6 +48,15 @@ class Reports(unittest.TestCase):
         self.client.post("/register", data=dict(name="Ana", **self.credentials))
         self.assertEqual(self.client.post("/login", data=self.credentials).location, "/")
 
+    def test_registration_with_url_pasted_as_host(self):
+        url = "postgresql://ignored:" + ("b" * 64) + "@127.0.0.1:5432/postgres"
+        with patch.dict(os.environ, DB_HOST=url, DB_PORT=""):
+            browser = app.test_client()
+            credentials = dict(email=uuid4().hex + "@example.org", password=uuid4().hex)
+            created = browser.post("/register", data=dict(name="Test User", **credentials))
+            self.assertEqual(created.location, "/login")
+            self.assertEqual(browser.post("/login", data=credentials).location, "/")
+
     def test_dupe_and_limited_role(self):
         other = app.test_client()
         duplicate = dict(self.credentials, name="Alternate")

@@ -1,7 +1,7 @@
 name: Kaplag checks
 on:
   push:
-    branches: [kaplag-supabase]
+    branches: [kaplag-supabase, kaplag-db-host]
   workflow_dispatch:
 permissions:
   contents: read

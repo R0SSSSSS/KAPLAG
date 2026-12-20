@@ -87,9 +87,24 @@ def privacy(response):
 
 @app.errorhandler(DatabaseError)
 def unavailable(error):
-    app.logger.error("PostgreSQL %s (SQLSTATE %s)", type(error).__name__, error.sqlstate or "unavailable")
+    # Only return fixed support codes. Driver messages may include connection details.
+    detail = str(error).lower()
+    if "invalid db_host" in detail or "missing postgresql" in detail:
+        reason = "DB01"
+    elif "tenant or user not found" in detail:
+        reason = "DB02"
+    elif error.sqlstate == "28P01" or "password authentication failed" in detail:
+        reason = "DB03"
+    elif error.sqlstate in {"42501", "42P01", "3F000", "3D000"}:
+        reason = "DB04"
+    elif "resolve" in detail or "translate host" in detail or "name or service" in detail:
+        reason = "DB05"
+    else:
+        reason = "DB00"
+    app.logger.error("PostgreSQL %s (%s, SQLSTATE %s)", type(error).__name__, reason,
+                     error.sqlstate or "unavailable")
     return render_template("error.html", code=503,
-                           message="We can’t reach the records right now. Please try again later."), 503
+                           message=f"We can’t reach the records right now. Please try again later. ({reason})"), 503
 
 
 @app.errorhandler(400)
