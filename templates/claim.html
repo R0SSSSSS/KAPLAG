@@ -1,9 +1,16 @@
 {% extends 'base.html' %}
+{% block title %}Confirm return{% endblock %}
 {% block content %}
-  <h2>Claim — {{ item.title }}</h2>
-  <form method="post" class="form">
-    <label>Your name <input name="claimant_name" required></label>
-    <p>Submitting a claim will notify the reporter (you will need to contact them manually in this simple demo).</p>
-    <button type="submit">Submit Claim</button>
+<div class="narrow">
+  <a href="/item/{{ item.id }}">← Back to item</a>
+  <h1>{{ 'Confirm claim' if item.status=='found' else 'Confirm return' }}</h1>
+  <form class="panel stack" method="post">
+    {{ csrf() }}
+    <div class="line">{{ state(item) }}<strong>{{ item.title }}</strong></div>
+    <div>Contact <a href="mailto:{{ item.reporter_contact|urlencode }}">{{ item.reporter_name }}</a> and verify ownership before proceeding. Confirming will close this report and remove it from the board.</div>
+    {{ input('claimant_name','Your full name',default=session.user_name,auto='name') }}
+    <label class="choice"><input type="checkbox" name="confirmed" required> I’m ready to close this report.</label>
+    <div class="line"><button class="btn">Confirm and close</button><a href="/item/{{ item.id }}">Cancel</a></div>
   </form>
+</div>
 {% endblock %}

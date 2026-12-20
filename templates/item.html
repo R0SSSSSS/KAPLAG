@@ -1,21 +1,25 @@
 {% extends 'base.html' %}
+{% block title %}{{ item.title }}{% endblock %}
 {% block content %}
-  <article class="item-detail">
-    <h2>{{ item.title }}</h2>
-    <p class="meta">{{ item.status }} — {{ item.location }}</p>
-    {% if item.image %}
-      <img src="{{ url_for('uploaded_file', filename=item.image) }}" alt="{{ item.title }}">
-    {% endif %}
-    <div class="desc">
-      <p>{{ item.description }}</p>
-      <p><strong>Reported by:</strong> {{ item.reporter_name or 'Unknown' }}</p>
-      <p><strong>Contact:</strong> {{ item.reporter_contact or '—' }}</p>
-      <p><strong>Reported at:</strong> {{ item.reported_at }}</p>
-      {% if not item.claimed %}
-        <a class="btn" href="{{ url_for('claim', item_id=item.id) }}">Claim this item</a>
-      {% else %}
-        <p><strong>Claimed by:</strong> {{ item.claimant_name }} at {{ item.claimed_at }}</p>
-      {% endif %}
-    </div>
-  </article>
+<a href="{{ '/admin' if admin else '/' }}">← Back to {{ 'review' if admin else 'board' }}</a>
+<div class="detail panel">
+  {{ photo(item) }}
+  <section>
+    <div class="line">{{ state(item) }}</div>
+    <h1>{{ item.title }}</h1>
+    <p class="copy">{{ item.description or 'No description provided.' }}</p>
+    <dl>
+      <dt>Category</dt><dd>{{ item.category or 'Other' }}</dd>
+      <dt>Location</dt><dd>{{ item.location or 'Unknown' }}</dd>
+      <dt>Reported</dt><dd>{{ item.reported_at.strftime('%b %d, %Y') if item.reported_at }}</dd>
+      <dt>Reported by</dt><dd>{{ item.reporter_name }}</dd>
+      {% if item.reporter_contact %}<dt>Contact</dt><dd><a href="mailto:{{ item.reporter_contact|urlencode }}?subject={{ ('Kaplag: ' ~ item.title)|urlencode }}">{{ item.reporter_contact }}</a></dd>{% endif %}
+      {% if item.claimed and (admin or member == item.user_id) %}<dt>Closed by</dt><dd>{{ item.claimant_name }}</dd>{% endif %}
+    </dl>
+    {% if admin and not item.approved and not item.claimed %}{{ approve(item) }}
+    {% elif member and item.approved and not item.claimed %}
+      <a class="btn" href="/claim/{{ item.id }}">{{ 'Mark as returned' if member==item.user_id else ('Claim item' if item.status=='found' else 'I found this item') }} {{ icon('arrow') }}</a>
+    {% elif not item.approved and not item.claimed %}<p>This report is waiting for review.</p>{% endif %}
+  </section>
+</div>
 {% endblock %}

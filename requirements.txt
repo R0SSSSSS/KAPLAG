@@ -1,5 +1,6 @@
-Flask>=2.1
-Flask-SQLAlchemy>=3.0
-python-dotenv>=1.0
-sendgrid>=6.9.1
-mysql-connector-python>=8.0
+Flask>=3.1,<4
+Flask-Mail>=0.10,<1
+Flask-WTF>=1.2.2,<2
+mysql-connector-python>=9.2,<10
+python-dotenv>=1.0,<2
+Pillow>=11.3,<14
