@@ -112,3 +112,12 @@ jobs:
                   env={**os.environ, "MAIL_SERVER": "example.invalid", "MAIL_PORT": port}, check=True)
           print("Cold starts with invalid or empty mail ports passed")
           PY
+  public-pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Read public Kaplag pages without submitting credentials
+        run: python3 tests/public_pages.py
