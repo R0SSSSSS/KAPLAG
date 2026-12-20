@@ -1,4 +1,4 @@
-"""Run from the repository root after the MySQL test suite."""
+"""Run from the repository root after the PostgreSQL test suite."""
 import os
 import io
 from PIL import Image

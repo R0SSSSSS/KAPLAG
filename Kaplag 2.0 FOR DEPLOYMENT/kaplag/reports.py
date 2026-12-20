@@ -19,7 +19,7 @@ def index():
     q = request.args.get("q", "").strip()[:120]
     status = request.args.get("status", "")
     category = request.args.get("category", "")
-    sql = "SELECT * FROM items WHERE approved=1 AND claimed=0"
+    sql = "SELECT * FROM kaplag.items WHERE approved=TRUE AND claimed=FALSE"
     args = []
     if status in ("lost", "found"):
         sql += " AND status=%s"
@@ -32,7 +32,7 @@ def index():
     else:
         category = ""
     if q:
-        sql += " AND (title LIKE %s OR description LIKE %s OR location LIKE %s)"
+        sql += " AND (title ILIKE %s OR description ILIKE %s OR location ILIKE %s)"
         args.extend([f"%{q}%"] * 3)
     items = db.rows(sql + " ORDER BY reported_at DESC, id DESC", tuple(args))
     return render_template("board.html", items=items, status=status, q=q,
@@ -43,7 +43,7 @@ def index():
 def profile():
     if not session.get("user_id"):
         return redirect(url_for("admin.dashboard"))
-    items = db.rows("SELECT * FROM items WHERE user_id=%s ORDER BY reported_at DESC",
+    items = db.rows("SELECT * FROM kaplag.items WHERE user_id=%s ORDER BY reported_at DESC",
                     (session["user_id"],))
     return render_template("profile.html", items=items)
 
@@ -91,11 +91,11 @@ def report():
                 flash("Select a JPG, PNG, GIF or WebP up to 3 MB and 20 megapixels.", "error")
                 return render_template("report.html", categories=CATEGORIES), 400
             filename = uuid.uuid4().hex + ".jpg"
-            db.write("INSERT INTO item_photos (filename,content) VALUES (%s,%s)", (filename, photo))
-        item_id = db.write(
-            "INSERT INTO items (title,description,category,status,location,reporter_name,"
-            "reporter_contact,image,user_id,approved) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,0)",
-            (title, description, category, status, location, name, email, filename, session["user_id"]))
+            db.write("INSERT INTO kaplag.item_photos (filename,content) VALUES (%s,%s)", (filename, photo))
+        item_id = db.one(
+            "INSERT INTO kaplag.items (title,description,category,status,location,reporter_name,"
+            "reporter_contact,image,user_id,approved) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,FALSE) RETURNING id",
+            (title, description, category, status, location, name, email, filename, session["user_id"]))["id"]
         db.log("Submitted report", session["user_name"], item_id)
         db.commit()
         send(email, "Kaplag report submitted", f"Your report for {title} is awaiting review.")
@@ -105,10 +105,10 @@ def report():
 
 
 def visible_item(column, value):
-    sql = "SELECT * FROM items WHERE " + column + "=%s"
+    sql = "SELECT * FROM kaplag.items WHERE " + column + "=%s"
     args = [value]
     if not session.get("admin_logged_in"):
-        sql += " AND (approved=1 OR user_id=%s)"
+        sql += " AND (approved=TRUE OR user_id=%s)"
         args.append(session["user_id"])
     return db.one(sql, tuple(args)) or abort(404)
 
@@ -121,7 +121,7 @@ def detail(item_id):
 @bp.get("/uploads/<path:filename>")
 def uploaded_file(filename):
     visible_item("image", filename)
-    row = db.one("SELECT content FROM item_photos WHERE filename=%s", (filename,))
+    row = db.one("SELECT content FROM kaplag.item_photos WHERE filename=%s", (filename,))
     if row:
         return send_file(io.BytesIO(row["content"]), mimetype="image/jpeg")
     # Compatibility with private legacy photos restored outside public/.
@@ -141,8 +141,8 @@ def claim(item_id):
         if not 1 <= len(name) <= 150 or not request.form.get("confirmed"):
             flash("Enter your name and confirm you’re ready to close this report.", "error")
             return render_template("claim.html", item=item), 400
-        changed = db.write("UPDATE items SET claimed=1,claimant_name=%s,claimed_at=NOW() "
-                           "WHERE id=%s AND claimed=0 AND approved=1", (name, item_id))
+        changed = db.write("UPDATE kaplag.items SET claimed=TRUE,claimant_name=%s,claimed_at=NOW() "
+                           "WHERE id=%s AND claimed=FALSE AND approved=TRUE", (name, item_id))
         if changed:
             db.log("Closed report", session["user_name"], item_id)
             db.commit()

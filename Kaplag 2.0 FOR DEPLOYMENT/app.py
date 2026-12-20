@@ -5,7 +5,7 @@ from datetime import timedelta
 
 from flask import Flask, redirect, render_template, request, session, url_for
 from flask_wtf.csrf import CSRFProtect
-from mysql.connector import Error as DatabaseError
+from psycopg import Error as DatabaseError
 
 from kaplag import accounts, admin, db, reports
 from kaplag.notify import mail
@@ -17,7 +17,7 @@ if not deployed:
 
 app = Flask(__name__, static_folder="public", static_url_path="")
 secret = os.getenv("SECRET_KEY")
-configured = bool(secret and all(os.getenv(k) for k in ("DB_HOST", "DB_NAME", "DB_USER", "DB_PASSWORD")))
+configured = bool(secret and all(os.getenv(k) for k in ("DB_HOST", "DB_USER", "DB_PASSWORD")))
 app.config["SETUP_PENDING"] = deployed and not configured
 
 
@@ -87,7 +87,7 @@ def privacy(response):
 
 @app.errorhandler(DatabaseError)
 def unavailable(error):
-    app.logger.error("Database error %s", error.errno)
+    app.logger.error("PostgreSQL %s (SQLSTATE %s)", type(error).__name__, error.sqlstate or "unavailable")
     return render_template("error.html", code=503,
                            message="We can’t reach the records right now. Please try again later."), 503
 

@@ -1,57 +1,52 @@
-# Kaplag · Lost and found
+# Kaplag for Supabase and Vercel
 
-The existing Vercel project uses **`Kaplag 2.0 FOR DEPLOYMENT`** as its Root Directory. That folder now contains the full Flask runtime, templates, assets and dependencies with no links to the parent directory. The repository root also works for local development and new projects.
+This is the `kaplag-supabase` branch. It keeps the Flask sign-in screens, Werkzeug password hashes, admin moderation and recovery emails. PostgreSQL stores the data, including photos. Member accounts live in `kaplag.users`. Supabase Auth and Storage are separate services and are not used here.
 
-## Choosing the right build
+## 1. Create a test database
 
-Use the latest successful **kaplag-vercel** deployment. Commit `72cfb6e` predates the deployment folder. Retrying that specific deployment builds its old snapshot again. Check the commit on the deployment details page before opening the preview.
+1. In the [Supabase dashboard](https://supabase.com/dashboard), create a **new project** for testing. Save the owner password privately.
+2. Open [db_init.sql](db_init.sql) on this branch, choose **Raw**, and copy the full file. In the project's SQL Editor, start a new query. Run the full script once as the database owner, including the final SELECT.
+3. Save the result row's **DB_PASSWORD** and **SECRET_KEY** in a password manager. They are newly generated credentials for this installation. Keep the results private. Do not post screenshots of them or paste them into Git.
+4. Click **Connect** and choose **Transaction pooler**. Copy the host and project reference. For a displayed username such as `postgres.abcdefghijkl`, the Kaplag username is `kaplag_app.abcdefghijkl`. Keep the suffix.
 
-## Updating the deployment folder
+The script creates a private schema, a limited login role and five tables. It stops if the schema or role already exists. It does not transfer MySQL data. See [existing data and credential recovery](docs/upgrade.md) if needed.
 
-Edit the root source and stage any new source files in Git. Run `python tools/sync_vercel.py` and include the generated folder in the same commit. Remove any obsolete generated files identified by the check. CI compares the two trees and tests the deployment folder in isolation.
+## 2. Configure only the branch preview
 
-## What changed
+In [Kaplag's Vercel settings](https://vercel.com/ross-c7f9/kaplag/settings/environment-variables), add the following values to **Preview**, scoped to **kaplag-supabase**. Keep Production values separate.
 
-- A responsive board combines keyword search, category selection and lost/found filters. The report form previews photos and shows which contact details will be shared.
-- Members can track pending, approved and closed reports. Closing a report requires confirmation. The first successful claim closes the report. As in Kaplag 2.0 the parties verify ownership themselves.
-- Administrators can review the pending queue, switch between status views, approve or delete listings and inspect the latest 250 log entries.
-- Flask blueprints separate accounts, reports and moderation. Templates share layout and controls. The interface uses local CSS, JavaScript and SVG assets.
-- New photos are resized and stored in MySQL. The server checks report visibility before sending an image. Reports and claims commit before the app tries email delivery.
-- The app never creates or alters database tables during a request. The branch excludes previous uploaded images, older app copies and server-specific deployment files. The original versions remain on main.
-
-## Vercel setup
-
-1. Use branch `kaplag-vercel`. Keep the existing project's Root Directory set to `Kaplag 2.0 FOR DEPLOYMENT`. Use Flask auto-detection and leave build and output overrides empty. For a new project either this folder or the repository root works.
-2. Use an external MySQL 8 database reachable from Vercel. For an **empty** database, select it in your SQL client and execute [db_init.sql](db_init.sql) once. For an existing database, first follow [the upgrade guide](docs/upgrade.md). Use a separate database and mail sandbox for previews.
-3. Copy the variable **names** from [.env.example](.env.example) into the matching Vercel environment and set their values privately. Configure Preview and Production separately. Redeploy after changes.
-4. Test registration, login, a report with a photo, admin approval, search, a return and password recovery in Preview. Only promote after verifying the target database, SMTP and support addresses. No data migration runs on deployment.
-
-| Variable | Purpose |
+| Name | Where to get the value |
 | --- | --- |
-| SECRET_KEY | Required. Use a different stable random value for each environment. Generate one locally with `python -c "import secrets; print(secrets.token_hex(32))"`. |
-| DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASSWORD | MySQL connection. Default port 3306. Use a non-empty password. |
-| DB_SSL_CA | Optional path to a trusted CA bundle in the deployment for MySQL certificate and hostname verification. Follow the database provider’s TLS instructions. |
-| ADMIN_USERNAME, ADMIN_PASSWORD | Set both to enable the admin login. No built-in admin password. |
-| MAIL_SERVER, MAIL_PORT, MAIL_USERNAME, MAIL_PASSWORD | SMTP settings for account recovery and notifications. Default port 587. |
-| MAIL_USE_TLS, MAIL_USE_SSL | Use true and false for STARTTLS, or false and true for implicit TLS on the corresponding provider port. |
-| MAIL_DEFAULT_SENDER | A verified sender address. Defaults to MAIL_USERNAME. |
-| SUPPORT_EMAIL, SUPPORT_EMAIL_2 | Optional support team addresses shown on Help. |
+| DB_HOST | Transaction pooler host alone, usually ending in .pooler.supabase.com |
+| DB_USER | kaplag_app. followed by the project reference |
+| DB_PASSWORD | DB_PASSWORD from the SQL result |
+| SECRET_KEY | SECRET_KEY from the SQL result |
+| DB_PORT | Optional. Defaults to 6543 |
+| DB_NAME | Optional. Defaults to postgres |
 
-Without the required database variables or SECRET_KEY, a Vercel deployment displays a preview-only notice and blocks submissions. Without functioning SMTP, password reset codes cannot be delivered. A successful build does not establish a database connection.
+Enter individual values without quotes. A project URL, API key or whole connection string is not a hostname. The app connects using Psycopg, requires TLS for remote hosts and disables automatic prepared statements for the shared transaction pooler. DB_SSL_CA can point to a trusted CA bundle for full certificate and hostname verification.
 
-## Local development
+Open **Deployments**, select the latest deployment of this branch, and redeploy it after saving settings. The existing root directory `Kaplag 2.0 FOR DEPLOYMENT` is supported. The repository root also works.
 
-Use Python 3.12. From the repository root, create a virtual environment, activate it, then run the following commands after configuring a private `.env` and a local MySQL database.
+## 3. Verify before promoting
+
+- The login page should have an enabled button. Register a test account, sign out and sign in again. A preview-only notice means at least one of the four required values is absent. An error reaching records means the database connection or schema needs attention.
+- For moderation, set ADMIN_USERNAME and ADMIN_PASSWORD privately. Submit a report, approve it at /admin/login and check it from a second account. Verify search, photo visibility and closing a report.
+- For email and password recovery, configure MAIL_SERVER, MAIL_PORT, MAIL_USERNAME, MAIL_PASSWORD and MAIL_DEFAULT_SENDER with an SMTP provider. Set MAIL_USE_TLS or MAIL_USE_SSL for the provider. SUPPORT_EMAIL and SUPPORT_EMAIL_2 are optional.
+- Production is a separate decision. Use a separate production database and credentials, validate any data migration, and only then deploy the PostgreSQL version to production. Never use production data for automated tests.
+
+## Development and tests
+
+Python 3.12 is the target. Copy .env.example to a private .env. For a disposable local PostgreSQL instance set DB_HOST=127.0.0.1, DB_PORT=5432, DB_NAME=kaplag_test and DB_USER=kaplag_app. Initialize with the SQL script once and add the two generated values. Local connections to loopback outside Vercel do not require TLS.
 
 ```sh
 python -m pip install -r requirements.txt
+python -m unittest discover -s tests -v
 python -m flask --app app run
 ```
 
-Open http://127.0.0.1:5000/login. Admin sign-in is at /admin/login. Photos accept JPEG, PNG, WebP or GIF up to 3 MB and 20 megapixels. GIF uploads use the first frame. Output is JPEG, at most 1440 pixels on the longest side.
+The tests insert synthetic records only on a disposable loopback database named kaplag_test. The workflow starts fresh PostgreSQL 17, checks role privileges, runs the Flask suite with the app account, tests mobile and desktop Chrome, and loads a function packaged with Vercel’s Python builder. A passing workflow does not test your hosted credentials.
 
-## Checks
+Edit root source files, stage any new files and run `python tools/sync_vercel.py`. Commit the deployment directory in the same change. CI checks that the two match.
 
-Run `python -m unittest discover -s tests -v`. The public screen tests need no database. The integration tests populate a disposable local MySQL database only when DB_HOST is 127.0.0.1 or localhost and DB_NAME is kaplag_test. Never point tests at live data.
-
-The branch workflow uses a temporary MySQL service, checks JavaScript syntax and exercises mobile and desktop layouts with Playwright and Chrome. The preview probe reports public GET responses only. Vercel access protection can require the project owner's sign-in.
+[Supabase connection guidance](https://supabase.com/docs/guides/database/connecting-to-postgres) · [Vercel environment settings](https://vercel.com/docs/environment-variables/managing-environment-variables)
