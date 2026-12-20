@@ -79,11 +79,12 @@ jobs:
           node-version: "22"
       - name: Build the isolated Vercel function
         run: |
+          python -m pip install uv
           mkdir -p "$RUNNER_TEMP/check/source"
           git archive "HEAD:Kaplag 2.0 FOR DEPLOYMENT" | tar -x -C "$RUNNER_TEMP/check/source"
           cp tests/package.cjs "$RUNNER_TEMP/check/"
           cd "$RUNNER_TEMP/check"
-          npm install --ignore-scripts --no-save @vercel/python @vercel/build-utils
+          npm install --ignore-scripts --no-save @vercel/python@43.0.1 @vercel/build-utils@15.15.1
           npm list --depth=0
           node package.cjs
       - name: Test the function bundle without system packages
