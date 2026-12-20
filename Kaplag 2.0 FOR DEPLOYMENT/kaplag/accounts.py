@@ -4,7 +4,7 @@ import re
 import time
 
 from flask import Blueprint, flash, redirect, render_template, request, session, url_for
-from mysql.connector import IntegrityError
+from psycopg.errors import UniqueViolation
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from . import db
@@ -34,10 +34,10 @@ def register():
             flash("Enter your name, a valid email and an 8–128 character password.", "error")
         else:
             try:
-                db.write("INSERT INTO users (name, email, password_hash) VALUES (%s, %s, %s)",
+                db.write("INSERT INTO kaplag.users (name, email, password_hash) VALUES (%s, %s, %s)",
                          (name, email, generate_password_hash(password)))
                 db.commit()
-            except IntegrityError:
+            except UniqueViolation:
                 flash("That email is already registered. Sign in or reset your password.", "error")
             else:
                 flash("Your account is ready. Sign in to browse reports.", "success")
@@ -48,7 +48,7 @@ def register():
 @bp.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
-        user = db.one("SELECT id,name,email,password_hash FROM users WHERE email=%s",
+        user = db.one("SELECT id,name,email,password_hash FROM kaplag.users WHERE email=%s",
                       (field("email").lower(),))
         if user and check_password_hash(user["password_hash"], request.form.get("password", "")):
             session.clear()
@@ -90,16 +90,17 @@ def forgot_password():
             return form("forgot")
         session.clear()
         session["reset_email"] = email
-        user = db.one("SELECT id FROM users WHERE email=%s", (email,))
+        user = db.one("SELECT id FROM kaplag.users WHERE email=%s", (email,))
         now = int(time.time())
         if user:
             uid = user["id"]
-            prior = db.one("SELECT expires FROM password_resets WHERE user_id=%s", (uid,))
+            prior = db.one("SELECT expires FROM kaplag.password_resets WHERE user_id=%s", (uid,))
             if not prior or prior["expires"] <= now + 540:
                 code = f"{secrets.randbelow(1000000):06d}"
-                db.write("INSERT INTO password_resets (user_id,digest,expires) VALUES (%s,%s,%s) "
-                         "ON DUPLICATE KEY UPDATE digest=%s, expires=%s, attempts=0",
-                         (uid, (digest := generate_password_hash(code)), now+600, digest, now+600))
+                db.write("INSERT INTO kaplag.password_resets (user_id,digest,expires) VALUES (%s,%s,%s) "
+                         "ON CONFLICT (user_id) DO UPDATE SET digest=EXCLUDED.digest, "
+                         "expires=EXCLUDED.expires, attempts=0",
+                         (uid, generate_password_hash(code), now + 600))
                 db.commit()
                 send(email, "Kaplag password reset",
                      f"Your code is {code}. It expires in 10 minutes. Ignore this if unrequested.")
@@ -113,19 +114,19 @@ def verify_reset_code():
     if not session.get("reset_email"):
         return redirect(url_for("accounts.forgot_password"))
     if request.method == "POST":
-        record = db.one("SELECT r.* FROM password_resets r JOIN users u ON u.id=r.user_id "
+        record = db.one("SELECT r.* FROM kaplag.password_resets r JOIN kaplag.users u ON u.id=r.user_id "
                         "WHERE u.email=%s AND r.expires>%s AND r.attempts<5 FOR UPDATE",
                         (session["reset_email"], int(time.time())))
         if record:
             uid = record["user_id"]
             if check_password_hash(record["digest"], field("code")):
                 ticket = secrets.token_urlsafe(32)
-                db.write("UPDATE password_resets SET digest=%s,attempts=5 WHERE user_id=%s",
+                db.write("UPDATE kaplag.password_resets SET digest=%s,attempts=5 WHERE user_id=%s",
                          (generate_password_hash(ticket), uid))
                 db.commit()
                 session.update(reset_id=uid, ticket=ticket)
                 return redirect(url_for("accounts.reset_password"))
-            db.write("UPDATE password_resets SET attempts=attempts+1 WHERE user_id=%s", (uid,))
+            db.write("UPDATE kaplag.password_resets SET attempts=attempts+1 WHERE user_id=%s", (uid,))
             db.commit()
         flash("The code is invalid or expired. Request a new one after five attempts.", "error")
     return form("verify")
@@ -141,14 +142,14 @@ def reset_password():
             flash("Use 8–128 characters and enter the same password twice.", "error")
             return form("reset")
         uid = session["reset_id"]
-        record = db.one("SELECT digest FROM password_resets WHERE user_id=%s AND expires>%s FOR UPDATE",
+        record = db.one("SELECT digest FROM kaplag.password_resets WHERE user_id=%s AND expires>%s FOR UPDATE",
                         (uid, int(time.time())))
         if not record or not check_password_hash(record["digest"], session["ticket"]):
             session.clear()
             flash("This request expired. Please start again.", "error")
             return redirect(url_for("accounts.forgot_password"))
-        db.write("UPDATE users SET password_hash=%s WHERE id=%s", (generate_password_hash(password), uid))
-        db.write("DELETE FROM password_resets WHERE user_id=%s", (uid,))
+        db.write("UPDATE kaplag.users SET password_hash=%s WHERE id=%s", (generate_password_hash(password), uid))
+        db.write("DELETE FROM kaplag.password_resets WHERE user_id=%s", (uid,))
         db.commit()
         session.clear()
         flash("Password updated. Sign in again.", "success")

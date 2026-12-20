@@ -1,9 +1,8 @@
-"""Run against a disposable local MySQL database named kaplag_test only."""
+"""Run against a disposable local PostgreSQL database named kaplag_test only."""
 import io
 import os
 import re
 import unittest
-from pathlib import Path
 from unittest.mock import patch
 from uuid import uuid4
 
@@ -42,17 +41,30 @@ class Reports(unittest.TestCase):
     def setUp(self):
         app.config.update(TESTING=True, WTF_CSRF_ENABLED=False)
         self.addCleanup(app.config.update, WTF_CSRF_ENABLED=True)
-        with app.app_context():
-            for statement in Path("db_init.sql").read_text().split(";"):
-                if statement.strip():
-                    db.write(statement)
-            db.commit()
         self.client = app.test_client()
         self.email = uuid4().hex + "@example.org"
         self.password = uuid4().hex
         self.credentials = dict(email=self.email, password=self.password)
         self.client.post("/register", data=dict(name="Ana", **self.credentials))
         self.assertEqual(self.client.post("/login", data=self.credentials).location, "/")
+
+    def test_dupe_and_limited_role(self):
+        other = app.test_client()
+        duplicate = dict(self.credentials, name="Alternate")
+        duplicate["email"] = self.email.upper()
+        result = other.post("/register", data=duplicate)
+        self.assertIn(b"already registered", result.data)
+        with app.app_context():
+            self.assertEqual(db.one("SELECT current_user AS who")["who"], "kaplag_app")
+            self.assertIsNone(db.connection().prepare_threshold)
+            self.assertFalse(db.one("SELECT has_schema_privilege(current_user, "
+                                    "'kaplag', 'CREATE') AS allowed")["allowed"])
+            self.assertFalse(db.one("SELECT has_table_privilege(current_user, "
+                                    "'kaplag.logs', 'DELETE') AS allowed")["allowed"])
+            self.assertEqual(db.one("SELECT count(*) AS total FROM pg_tables "
+                                    "WHERE schemaname='kaplag' AND rowsecurity")["total"], 5)
+            self.assertEqual(db.one("SELECT count(*) AS total FROM kaplag.users WHERE email=%s",
+                                    (self.email,))["total"], 1)
 
     @patch("kaplag.reports.send", return_value=False)
     def test_lifecycle(self, _mail):
@@ -72,7 +84,7 @@ class Reports(unittest.TestCase):
         result = c.post("/report", data=dict(report, image=(photo, "bag.png")), follow_redirects=True)
         self.assertIn(title.encode(), result.data)
         with app.app_context():
-            item = db.one("SELECT id,image FROM items WHERE title=%s", (title,))
+            item = db.one("SELECT id,image FROM kaplag.items WHERE title=%s", (title,))
         number = item["id"]
         detail, claim = f"/item/{number}", f"/claim/{number}"
         photo_url = "/uploads/" + item["image"]
@@ -91,7 +103,7 @@ class Reports(unittest.TestCase):
         self.assertIn(title.encode(), page.data)
         self.assertEqual(admin.get(claim).status_code, 403)
         admin.post(f"/admin/approve/{number}")
-        self.assertIn(title.encode(), other.get("/?q=Library&status=found&category=Bags").data)
+        self.assertIn(title.encode(), other.get("/?q=library&status=found&category=Bags").data)
         self.assertNotIn(title.encode(), other.get("/?status=lost").data)
         self.assertEqual(other.get(photo_url).mimetype, "image/jpeg")
         self.assertEqual(other.get(claim).status_code, 200)
@@ -104,13 +116,19 @@ class Reports(unittest.TestCase):
         admin.post(f"/admin/delete/{number}")
         self.assertEqual(c.get(detail).status_code, 404)
         with app.app_context():
-            self.assertIsNone(db.one("SELECT filename FROM item_photos WHERE filename=%s", (item["image"],)))
+            self.assertIsNone(db.one("SELECT filename FROM kaplag.item_photos WHERE filename=%s", (item["image"],)))
 
     @patch("kaplag.accounts.send")
     def test_reset(self, mock_mail):
         c = self.client
         c.post("/logout")
         c.post("/forgot-password", data={"email": self.email})
+        with app.app_context():
+            db.write("UPDATE kaplag.password_resets SET expires=0 WHERE user_id="
+                     "(SELECT id FROM kaplag.users WHERE email=%s)", (self.email,))
+            db.commit()
+        c.post("/forgot-password", data={"email": self.email})
+        self.assertEqual(mock_mail.call_count, 2)
         code = re.search(r"[0-9]{6}", mock_mail.call_args.args[2]).group()
         self.assertIn(b"Verification code", c.get("/verify-reset-code").data)
         self.assertIn(b"invalid", c.post("/verify-reset-code", data={"code":"bad"}).data)

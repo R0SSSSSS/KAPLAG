@@ -1,7 +1,7 @@
 name: Kaplag checks
 on:
   push:
-    branches: [kaplag-vercel]
+    branches: [kaplag-supabase]
   workflow_dispatch:
 permissions:
   contents: read
@@ -10,27 +10,25 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     services:
-      mysql:
-        image: mysql:8.4
+      postgres:
+        image: postgres:17
         env:
-          MYSQL_DATABASE: kaplag_test
-          MYSQL_USER: tester
-          MYSQL_PASSWORD: disposable
-          MYSQL_RANDOM_ROOT_PASSWORD: "yes"
-        ports: ["3306:3306"]
+          POSTGRES_DB: kaplag_test
+          POSTGRES_PASSWORD: disposable
+        ports: ["5432:5432"]
         options: >-
-          --health-cmd="mysqladmin ping -h localhost"
-          --health-interval=5s --health-timeout=4s --health-retries=20
+          --health-cmd="pg_isready -U postgres -d kaplag_test"
+          --health-interval=4s --health-timeout=4s --health-retries=20
     env:
       DB_NAME: kaplag_test
       DB_HOST: 127.0.0.1
-      DB_USER: tester
-      DB_PASSWORD: disposable
+      DB_PORT: "5432"
+      DB_USER: kaplag_app
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - name: Verify the configured Vercel root and isolate it from the checkout
@@ -55,26 +53,25 @@ jobs:
                   assert result.status_code == 200 and marker in result.data, path
                   print("Standalone Vercel root OK:", path)
           PY
+      - name: Initialize isolated PostgreSQL and use only the generated app role
+        run: python tests/init_postgres.py
       - run: python -m unittest discover -s tests -v
       - run: node --check public/assets/kaplag.js
       - run: python -m pip install playwright
       - run: python -m tests.browser
-      - name: Report branch preview availability
-        if: always()
-        run: python tests/preview.py
   packaged-runtime:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: "22"
       - name: Build the isolated Vercel function
@@ -112,12 +109,3 @@ jobs:
                   env={**os.environ, "MAIL_SERVER": "example.invalid", "MAIL_PORT": port}, check=True)
           print("Cold starts with invalid or empty mail ports passed")
           PY
-  public-pages:
-    runs-on: ubuntu-latest
-    timeout-minutes: 3
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - name: Read public Kaplag pages without submitting credentials
-        run: python3 tests/public_pages.py

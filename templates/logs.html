@@ -4,8 +4,8 @@
 <p class="eyebrow">Administration</p><h1>Activity</h1><p>Latest 250 report actions, newest first.</p>
 <div class="queue">
 {% for row in entries %}
-<article><div><strong>{{ row.action }}</strong> · Report #{{ row.item_id or '—' }}<br><small>{{ row.user }}</small></div>
-<time>{{ row.timestamp.strftime('%b %d, %Y · %H:%M') if row.timestamp }}</time></article>
+<article><div><strong>{{ row.action }}</strong> · Report #{{ row.item_id or '—' }}<br><small>{{ row.actor }}</small></div>
+<time>{{ row.recorded_at.strftime('%b %d, %Y · %H:%M') if row.recorded_at }}</time></article>
 {% else %}<div class="empty">No activity recorded yet.</div>{% endfor %}
 </div>
 {% endblock %}
