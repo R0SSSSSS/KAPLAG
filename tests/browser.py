@@ -1,5 +1,7 @@
 """Run from the repository root after the MySQL test suite."""
 import os
+import io
+from PIL import Image
 from threading import Thread
 from uuid import uuid4
 
@@ -23,7 +25,7 @@ def inspect(page):
       width: innerWidth, scroll: document.documentElement.scrollWidth,
       title: document.querySelector('h1').textContent,
       styles: getComputedStyle(document.documentElement).getPropertyValue('--ink'),
-      broken: [...document.images].filter(i => i.complete && !i.naturalWidth).length
+      broken: [...document.images].filter(i => i.hasAttribute('src') && i.complete && !i.naturalWidth).length
     })""")
     print(result)
     assert result["scroll"] <= result["width"] + 1
@@ -55,6 +57,12 @@ with sync_playwright() as driver:
         page.wait_for_url(base + "/")
         inspect(page)
         page.click("header a[href='/report']")
+        inspect(page)
+        upload = io.BytesIO()
+        Image.new("RGB", (200, 150), "indigo").save(upload, "PNG")
+        page.set_input_files("[name=image]", {"name":"item.png", "mimeType":"image/png",
+                                               "buffer":upload.getvalue()})
+        page.wait_for_function("document.querySelector('#preview').naturalWidth === 200")
         inspect(page)
         page.fill("[name=title]", "Canvas backpack")
         page.select_option("[name=category]", label="Bags")

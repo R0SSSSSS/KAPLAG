@@ -12,3 +12,4 @@ instance/
 *.key
 *.log
 .DS_Store
+legacy_uploads/
