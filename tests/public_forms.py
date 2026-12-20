@@ -4,6 +4,7 @@ Both submissions contain only the form's CSRF token. Registration must reject
 the missing fields. Login looks up the empty address and must return the form.
 Never print page content, cookies or tokens.
 """
+import re
 from http.cookiejar import CookieJar
 from html.parser import HTMLParser
 from urllib.error import HTTPError
@@ -36,7 +37,8 @@ def submit(path, expected):
         result = err
     with result:
         body = result.read()
-        print(path, result.status, "expected message:", expected in body,
+        marker = re.search(rb"\(DB[0-9]{2}\)", body)
+        print(path, result.status, "support code:", marker.group().decode() if marker else "-", "expected message:", expected in body,
               "database unavailable:", b"reach the records" in body,
               "request:", result.headers.get("x-vercel-id", "-"))
         return result.status == 200 and expected in body
