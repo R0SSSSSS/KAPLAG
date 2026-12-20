@@ -1,6 +1,14 @@
 # Kaplag · Lost and found
 
-This branch is a standalone Flask edition of Kaplag 2.0. The application source lives at the repository root. The old deployment directory contains relative links for the existing Vercel integration. If you download the ZIP, work from the root even if Windows extracts those links as text files.
+The existing Vercel project uses **`Kaplag 2.0 FOR DEPLOYMENT`** as its Root Directory. That folder now contains the full Flask runtime, templates, assets and dependencies with no links to the parent directory. The repository root also works for local development and new projects.
+
+## Choosing the right build
+
+Use the latest successful **kaplag-vercel** deployment. Commit `72cfb6e` predates the deployment folder. Retrying that specific deployment builds its old snapshot again. Check the commit on the deployment details page before opening the preview.
+
+## Updating the deployment folder
+
+Edit the root source and stage any new source files in Git. Run `python tools/sync_vercel.py` and include the generated folder in the same commit. Remove any obsolete generated files identified by the check. CI compares the two trees and tests the deployment folder in isolation.
 
 ## What changed
 
@@ -13,7 +21,7 @@ This branch is a standalone Flask edition of Kaplag 2.0. The application source 
 
 ## Vercel setup
 
-1. Select this branch in the connected Git project. For a new project, choose the repository root and Flask auto-detection. Keep build and output overrides empty. Use the root for ZIP imports. The linked legacy directory is intended only for the existing Git deployment.
+1. Use branch `kaplag-vercel`. Keep the existing project's Root Directory set to `Kaplag 2.0 FOR DEPLOYMENT`. Use Flask auto-detection and leave build and output overrides empty. For a new project either this folder or the repository root works.
 2. Use an external MySQL 8 database reachable from Vercel. For an **empty** database, select it in your SQL client and execute [db_init.sql](db_init.sql) once. For an existing database, first follow [the upgrade guide](docs/upgrade.md). Use a separate database and mail sandbox for previews.
 3. Copy the variable **names** from [.env.example](.env.example) into the matching Vercel environment and set their values privately. Configure Preview and Production separately. Redeploy after changes.
 4. Test registration, login, a report with a photo, admin approval, search, a return and password recovery in Preview. Only promote after verifying the target database, SMTP and support addresses. No data migration runs on deployment.

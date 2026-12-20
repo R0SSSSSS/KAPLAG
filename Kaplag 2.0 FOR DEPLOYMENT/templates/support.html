@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Help{% endblock %}
+{% block content %}
+<div class="narrow"><h1>Help &amp; contact</h1>
+<p>Find an item, report a loss or arrange a return.</p>
+<section class="panel stack">
+  <details open><summary>How do I find a report?</summary><p>Search the <a href="/">board</a> by location or description. Filter by Found if you lost something, or Lost if you found something.</p></details>
+  <details><summary>Why isn’t my report on the board?</summary><p>Check My reports. Pending reports need admin approval and closed reports are removed from search.</p></details>
+  <details><summary>How do I arrange a return?</summary><p>Email the reporter using the link on the item. Verify a detail that only the owner would know, then arrange a meeting in a public place. Close the report after agreeing on the return.</p></details>
+  {% for address in [config.SUPPORT_EMAIL, config.SUPPORT_EMAIL_2] if address %}
+    <a href="mailto:{{ address|urlencode }}">Email support team {{ loop.index }} {{ icon('arrow') }}</a>
+  {% endfor %}
+</section></div>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Report an item{% endblock %}
+{% block content %}
+<div class="narrow">
+  <a href="/">← Back to board</a>
+  <h1>Report an item</h1>
+  <p>Once an admin approves your report, other members can see it.</p>
+  <form class="panel stack" method="post" enctype="multipart/form-data">
+    {{ csrf() }}
+    <fieldset><legend>What happened?</legend><div class="pair">
+      {% for status in ['lost','found'] %}
+      <label class="choice"><input type="radio" name="status" value="{{ status }}" required {% if request.form.get('status',request.args.get('status','lost'))==status %}checked{% endif %}> I {{ status }} something</label>
+      {% endfor %}
+    </div></fieldset>
+    <div class="pair">
+      {{ input('title','Item name',placeholder='Black backpack',limit=255) }}
+      <label>Category<select name="category" required><option value="">Choose category</option>
+      {% for c in categories %}<option {% if request.form.get('category')==c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></label>
+    </div>
+    {{ input('location','Last known location',placeholder='Near the library entrance',limit=255) }}
+    <label>Description<textarea rows="4" name="description" maxlength="3000" placeholder="Include color, brand and when you saw it. Keep identifying details private for verification.">{{ request.form.get('description','') }}</textarea></label>
+    <label>Photo <small>Optional · JPG, PNG, GIF or WebP up to 3 MB</small>
+      <input type="file" name="image" accept="image/jpeg,image/png,image/webp,image/gif">
+    </label>
+    <img id="preview" alt="Selected item photo" hidden>
+    <div><h2>Contact details</h2><small>Members can see your name and email on the report.</small></div>
+    <div class="pair">
+      {{ input('reporter_name','Your name',default=session.user_name,auto='name') }}
+      {{ input('reporter_contact','Email address','email',default=session.email,auto='email') }}
+    </div>
+    <div class="line"><button class="btn">Submit for review {{ icon('arrow') }}</button><a class="btn light" href="/">Cancel</a></div>
+  </form>
+</div>
+{% endblock %}

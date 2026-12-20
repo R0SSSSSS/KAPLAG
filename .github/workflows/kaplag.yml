@@ -33,7 +33,28 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python -m pip install -r requirements.txt
+      - name: Verify the configured Vercel root and isolate it from the checkout
+        run: |
+          python tools/sync_vercel.py --check
+          mkdir "$RUNNER_TEMP/kaplag-app"
+          git archive "HEAD:Kaplag 2.0 FOR DEPLOYMENT" | tar -x -C "$RUNNER_TEMP/kaplag-app"
+      - name: Check the standalone Flask entry point, templates and assets
+        working-directory: ${{ runner.temp }}/kaplag-app
+        env:
+          VERCEL: "1"
+        run: |
+          python -m pip install -r requirements.txt
+          python - <<'PY'
+          from app import app
+          from pathlib import Path
+          assert Path(app.root_path) == Path.cwd()
+          assert not any(p.is_symlink() for p in Path.cwd().rglob("*"))
+          with app.test_client() as client:
+              for path, marker in [("/login", b"Welcome back"), ("/assets/kaplag.css", b"--accent:"), ("/assets/mark.svg", b"<svg")]:
+                  result = client.get(path)
+                  assert result.status_code == 200 and marker in result.data, path
+                  print("Standalone Vercel root OK:", path)
+          PY
       - run: python -m unittest discover -s tests -v
       - run: node --check public/assets/kaplag.js
       - run: python -m pip install playwright

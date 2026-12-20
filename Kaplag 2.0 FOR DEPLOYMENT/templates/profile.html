@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}My reports{% endblock %}
+{% block content %}
+<p class="eyebrow">{{ session.user_name }}</p>
+<h1>My reports</h1><p>Track your submissions from review to return.</p>
+<div class="grid">
+  {% for item in items %}{{ card(item) }}
+  {% else %}<div class="empty"><h2>No reports yet</h2><a href="/report">Create your first report</a></div>{% endfor %}
+</div>
+{% endblock %}

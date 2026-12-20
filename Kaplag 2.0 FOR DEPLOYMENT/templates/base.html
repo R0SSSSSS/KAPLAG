@@ -1,0 +1,45 @@
+{% from 'ui.html' import icon, csrf, input, card, state, photo, approve %}
+{% set admin = session.get('admin_logged_in') %}
+{% set member = session.get('user_id') %}
+{% set auth = request.blueprint == 'accounts' %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}Lost and found{% endblock %} · Kaplag</title>
+  <link rel="icon" href="/assets/mark.svg">
+  <link rel="stylesheet" href="/assets/kaplag.css">
+  <script defer src="/assets/kaplag.js"></script>
+</head>
+<body class="{{ 'auth' if auth else 'app' }}">
+<a class="skip" href="#main">Skip to content</a>
+{% macro brand() %}<a href="{{ url_for('reports.index') }}" class="brand"><img alt="" src="/assets/mark.svg" width="38" height="38">Kaplag</a>{% endmacro %}
+{% macro notices() %}
+  {% for kind, text in get_flashed_messages(with_categories=true) %}
+  <div class="notice {{ kind }}" role="{{ 'alert' if kind=='error' else 'status' }}">{{ text }}</div>
+  {% endfor %}
+{% endmacro %}
+{% if not auth %}
+<header><div class="wrap top">
+  {{ brand() }}
+  {% if admin or member %}
+    <nav aria-label="Main">
+    {% set links = [('admin.dashboard','Review'),('admin.logs','Activity'),('reports.index','Board')] if admin else [('reports.index','Board'),('reports.profile','My reports')] %}
+    {% for endpoint,label in links + [('reports.support','Help')] %}
+      <a href="{{ url_for(endpoint) }}" {% if request.endpoint==endpoint %}aria-current="page"{% endif %}>{{ label }}</a>
+    {% endfor %}
+    </nav>
+    <div class="line end">
+      {% if member %}<a href="{{ url_for('reports.report') }}" class="btn">{{ icon('plus') }} Report item</a>{% endif %}
+      <form action="{{ '/admin/logout' if admin else '/logout' }}" method="post">{{ csrf() }}<button class="signout" aria-label="Sign out" title="Sign out">{{ icon('exit') }}</button></form>
+    </div>
+  {% else %}<a class="end" href="/login">Sign in</a>{% endif %}
+</div></header>
+{% endif %}
+<main id="main" class="{{ 'auth-layout' if auth else 'wrap page' }}">
+  {% if not auth %}{{ notices() }}{% endif %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>
