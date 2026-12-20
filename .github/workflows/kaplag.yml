@@ -62,3 +62,43 @@ jobs:
       - name: Report branch preview availability
         if: always()
         run: python tests/preview.py
+  packaged-runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Build the isolated Vercel function
+        run: |
+          mkdir -p "$RUNNER_TEMP/check/source"
+          git archive "HEAD:Kaplag 2.0 FOR DEPLOYMENT" | tar -x -C "$RUNNER_TEMP/check/source"
+          cp tests/package.cjs "$RUNNER_TEMP/check/"
+          cd "$RUNNER_TEMP/check"
+          npm install --ignore-scripts --no-save @vercel/python @vercel/build-utils
+          npm list --depth=0
+          node package.cjs
+      - name: Test the function bundle without system packages
+        working-directory: ${{ runner.temp }}/check/bundle
+        env:
+          VERCEL: "1"
+        run: |
+          python -S - <<'PY'
+          import importlib, os, sys
+          from pathlib import Path
+          importlib.import_module(Path("../handler").read_text())
+          from app import app
+          with app.test_client() as client:
+              assert client.get("/").status_code == 302
+              response = client.get("/login")
+              assert response.status_code == 200 and b"Welcome back" in response.data
+              print("Packaged function returned Kaplag login")
+          PY
