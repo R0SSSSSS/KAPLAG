@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+.vercel/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+instance/
+*.sqlite*
+*.pem
+*.key
+*.log
+.DS_Store

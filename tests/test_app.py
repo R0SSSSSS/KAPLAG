@@ -1,0 +1,114 @@
+"""Run against a disposable local MySQL database named kaplag_test only."""
+import io
+import os
+import re
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+from uuid import uuid4
+
+from PIL import Image
+from app import app
+from kaplag import db
+
+
+class Screens(unittest.TestCase):
+    def test_public(self):
+        app.config.update(TESTING=True, WTF_CSRF_ENABLED=True)
+        with app.test_client() as client:
+            for path in ("/login", "/register", "/admin/login", "/forgot-password",
+                         "/assets/kaplag.css", "/assets/find.svg", "/assets/kaplag.js"):
+                with client.get(path) as response:
+                    self.assertEqual(response.status_code, 200, path)
+            self.assertEqual(client.post("/login", data={}).status_code, 400)
+            self.assertEqual(client.get("/").status_code, 302)
+            self.assertEqual(client.get("/admin").location, "/admin/login")
+            self.assertEqual(client.get("/uploads/private.jpg").status_code, 302)
+            for template in app.jinja_env.list_templates():
+                app.jinja_env.get_template(template)
+
+
+@unittest.skipUnless(os.getenv("DB_NAME") == "kaplag_test" and
+                     os.getenv("DB_HOST") in ("localhost", "127.0.0.1"), "Local test DB required")
+class Reports(unittest.TestCase):
+    def setUp(self):
+        app.config.update(TESTING=True, WTF_CSRF_ENABLED=False)
+        self.addCleanup(app.config.update, WTF_CSRF_ENABLED=True)
+        with app.app_context():
+            for statement in Path("db_init.sql").read_text().split(";"):
+                if statement.strip():
+                    db.write(statement)
+            db.commit()
+        self.client = app.test_client()
+        self.email = uuid4().hex + "@example.org"
+        self.password = uuid4().hex
+        self.credentials = dict(email=self.email, password=self.password)
+        self.client.post("/register", data=dict(name="Ana", **self.credentials))
+        self.assertEqual(self.client.post("/login", data=self.credentials).location, "/")
+
+    @patch("kaplag.reports.send", return_value=False)
+    def test_lifecycle(self, _mail):
+        c = self.client
+        for page in ("/", "/report", "/profile", "/choose_admin", "/admin2_help"):
+            self.assertEqual(c.get(page).status_code, 200, page)
+        self.assertEqual(c.get("/admin").status_code, 302)
+        photo = io.BytesIO()
+        Image.new("RGB", (80, 40), "blue").save(photo, "PNG")
+        photo.seek(0)
+        title = "Bag " + uuid4().hex
+        report = dict(title=title, category="Bags", description="Navy bag",
+                      status="found", location="Library", reporter_name="Ana",
+                      reporter_contact=self.email)
+        bad = dict(report, image=(io.BytesIO(b"invalid"), "bag.png"))
+        self.assertEqual(c.post("/report", data=bad).status_code, 400)
+        result = c.post("/report", data=dict(report, image=(photo, "bag.png")), follow_redirects=True)
+        self.assertIn(title.encode(), result.data)
+        with app.app_context():
+            item = db.one("SELECT id,image FROM items WHERE title=%s", (title,))
+        number = item["id"]
+        detail, claim = f"/item/{number}", f"/claim/{number}"
+        photo_url = "/uploads/" + item["image"]
+        self.assertNotIn(title.encode(), c.get("/").data)
+        self.assertEqual(c.get(detail).status_code, 200)
+        other = app.test_client()
+        other_login = dict(email=uuid4().hex + "@example.org", password=uuid4().hex)
+        other.post("/register", data=dict(name="Sam", **other_login))
+        other.post("/login", data=other_login)
+        self.assertEqual(other.get(detail).status_code, 404)
+        self.assertEqual(other.get(photo_url).status_code, 404)
+        admin = app.test_client()
+        with patch.dict(os.environ, ADMIN_USERNAME="test", ADMIN_PASSWORD=self.password):
+            page = admin.post("/admin/login", data=dict(username="test", password=self.password),
+                              follow_redirects=True)
+        self.assertIn(title.encode(), page.data)
+        self.assertEqual(admin.get(claim).status_code, 403)
+        admin.post(f"/admin/approve/{number}")
+        self.assertIn(title.encode(), other.get("/?q=Library&status=found&category=Bags").data)
+        self.assertNotIn(title.encode(), other.get("/?status=lost").data)
+        self.assertEqual(other.get(photo_url).mimetype, "image/jpeg")
+        self.assertEqual(other.get(claim).status_code, 200)
+        closed = other.post(claim, data={"claimant_name":"Sam","confirmed":"on"}, follow_redirects=True)
+        self.assertIn(b"Email was not delivered", closed.data)
+        self.assertNotIn(title.encode(), c.get("/").data)
+        c.post(claim, data={"claimant_name":"Ana","confirmed":"on"})
+        self.assertIn(b"Sam", c.get(detail).data)
+        self.assertIn(b"Closed report", admin.get("/admin/logs").data)
+        admin.post(f"/admin/delete/{number}")
+        self.assertEqual(c.get(detail).status_code, 404)
+        with app.app_context():
+            self.assertIsNone(db.one("SELECT filename FROM item_photos WHERE filename=%s", (item["image"],)))
+
+    @patch("kaplag.accounts.send")
+    def test_reset(self, mock_mail):
+        c = self.client
+        c.post("/logout")
+        c.post("/forgot-password", data={"email": self.email})
+        code = re.search(r"[0-9]{6}", mock_mail.call_args.args[2]).group()
+        self.assertIn(b"Verification code", c.get("/verify-reset-code").data)
+        self.assertIn(b"invalid", c.post("/verify-reset-code", data={"code":"bad"}).data)
+        self.assertEqual(c.post("/verify-reset-code", data={"code":code}).location, "/reset-password")
+        self.assertEqual(c.get("/reset-password").status_code, 200)
+        new_password = uuid4().hex
+        c.post("/reset-password", data=dict(password=new_password, confirm_password=new_password))
+        self.assertEqual(c.post("/login", data=self.credentials).status_code, 200)
+        self.assertEqual(c.post("/login", data=dict(email=self.email, password=new_password)).location, "/")

@@ -1,55 +1,45 @@
+{% from 'ui.html' import icon, csrf, input, card, state, photo, approve %}
+{% set admin = session.get('admin_logged_in') %}
+{% set member = session.get('user_id') %}
+{% set auth = request.blueprint == 'accounts' %}
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Unifind Lost & Found system</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}Lost and found{% endblock %} · Kaplag</title>
+  <link rel="icon" href="/assets/mark.svg">
+  <link rel="stylesheet" href="/assets/kaplag.css">
+  <script defer src="/assets/kaplag.js"></script>
 </head>
-<body>
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="{{ url_for('index') }}">
-        <div class="logo">🔎</div>
-        <div>
-          <span class="brand-title">Unifind Lost & Found system</span>
-          <span class="brand-sub">University items tracker</span>
-        </div>
-      </a>
-
-      <nav class="main-nav">
-        <a href="{{ url_for('index') }}">Home</a>
-        <a href="{{ url_for('report') }}" class="cta">Report Item</a>
-        <a href="{{ url_for('profile') }}">Profile</a>
-        <a href="{{ url_for('choose_admin') }}">Contact</a>
-      </nav>
+<body class="{{ 'auth' if auth else 'app' }}">
+<a class="skip" href="#main">Skip to content</a>
+{% macro brand() %}<a href="{{ url_for('reports.index') }}" class="brand"><img alt="" src="/assets/mark.svg" width="38" height="38">Kaplag</a>{% endmacro %}
+{% macro notices() %}
+  {% for kind, text in get_flashed_messages(with_categories=true) %}
+  <div class="notice {{ kind }}" role="{{ 'alert' if kind=='error' else 'status' }}">{{ text }}</div>
+  {% endfor %}
+{% endmacro %}
+{% if not auth %}
+<header><div class="wrap top">
+  {{ brand() }}
+  {% if admin or member %}
+    <nav aria-label="Main">
+    {% set links = [('admin.dashboard','Review'),('admin.logs','Activity'),('reports.index','Board')] if admin else [('reports.index','Board'),('reports.profile','My reports')] %}
+    {% for endpoint,label in links + [('reports.support','Help')] %}
+      <a href="{{ url_for(endpoint) }}" {% if request.endpoint==endpoint %}aria-current="page"{% endif %}>{{ label }}</a>
+    {% endfor %}
+    </nav>
+    <div class="line end">
+      {% if member %}<a href="{{ url_for('reports.report') }}" class="btn">{{ icon('plus') }} Report item</a>{% endif %}
+      <form action="{{ '/admin/logout' if admin else '/logout' }}" method="post">{{ csrf() }}<button class="signout" aria-label="Sign out" title="Sign out">{{ icon('exit') }}</button></form>
     </div>
-  </header>
-
-  <main class="container">
-    {% with messages = get_flashed_messages(with_categories=true) %}
-      {% if messages %}
-        <div class="flash-wrap">
-          {% for category, message in messages %}
-            <div class="flash {{ category }}">{{ message }}</div>
-          {% endfor %}
-        </div>
-      {% endif %}
-    {% endwith %}
-
-    {% block content %}{% endblock %}
-  </main>
-
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <div>© {{ now().year if now is defined else '' }} Lost & Found</div>
-      <div class="footer-links">
-        <a href="{{ url_for('index') }}">Home</a>
-        <a href="{{ url_for('report') }}">Report</a>
-      </div>
-    </div>
-  </footer>
+  {% else %}<a class="end" href="/login">Sign in</a>{% endif %}
+</div></header>
+{% endif %}
+<main id="main" class="{{ 'auth-layout' if auth else 'wrap page' }}">
+  {% if not auth %}{{ notices() }}{% endif %}
+  {% block content %}{% endblock %}
+</main>
 </body>
 </html>

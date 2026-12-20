@@ -1,0 +1,8 @@
+tests/
+.github/
+.env*
+*.sql
+docs/
+*.md
+.venv/
+instance/

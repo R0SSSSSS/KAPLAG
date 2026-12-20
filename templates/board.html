@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Item board{% endblock %}
+{% block content %}
+<section class="banner">
+  <div><p class="eyebrow"><span></span> Community board</p>
+  <h1>Lost &amp; found</h1><p>Search for a missing item or see who’s looking for something you found.</p></div>
+  <img src="/assets/find.svg" alt="">
+</section>
+<form class="search" role="search">
+  <span class="query">{{ icon('search') }}<input name="q" value="{{ q }}" type="search" aria-label="Search reports" maxlength="120" placeholder="Search items or locations"></span>
+  <select name="category" aria-label="Category">
+    <option value="">All categories</option>
+    {% for c in categories %}<option {% if c==category %}selected{% endif %}>{{ c }}</option>{% endfor %}
+  </select>
+  <input type="hidden" name="status" value="{{ status }}">
+  <button class="btn">Search</button>
+</form>
+<div class="toolbar">
+  <nav class="tabs" aria-label="Report type">
+    {% for value,label in [('', 'All items'),('lost','Lost'),('found','Found')] %}
+    <a href="{{ url_for('reports.index',status=value,q=q,category=category) }}" {% if status==value %}aria-current="page"{% endif %}>{{ label }}</a>
+    {% endfor %}
+  </nav>
+  <small>{{ items|length }} result{{ 's' if items|length != 1 }} · Newest first</small>
+  {% if q or category or status %}<a class="reset" href="/">Clear filters</a>{% endif %}
+</div>
+{% if items %}
+  <div class="grid">{% for item in items %}{{ card(item) }}{% endfor %}</div>
+{% else %}
+  <div class="empty">{{ icon('search') }}
+    {% if q or category or status %}<h2>No matching reports</h2><p>Try a shorter name or a different location.</p><a href="/">Show all items</a>
+    {% else %}<h2>No active reports</h2><p>Approved reports will appear here.</p>
+    {% if member %}<a href="/report">Report an item</a>{% endif %}{% endif %}
+  </div>
+{% endif %}
+{% endblock %}

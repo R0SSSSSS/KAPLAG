@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% set heading, subtitle, action = {
+'login': ('Welcome back', 'Sign in to your lost and found board.', 'Sign in'),
+'register': ('Create an account', 'Join Kaplag to report or find an item.', 'Create account'),
+'admin': ('Admin sign in', 'Review reports and manage listings.', 'Sign in as admin'),
+'forgot': ('Forgot your password?', 'Enter the email you used to join Kaplag.', 'Send reset code'),
+'verify': ('Check your email', 'Enter the six-digit code. It expires in 10 minutes.', 'Verify code'),
+'reset': ('Choose a new password', 'Use at least eight characters.', 'Save password')
+}[mode] %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<section class="poster">
+  {{ brand() }}
+  <div class="pitch">
+    <p class="eyebrow"><span></span> Community lost &amp; found</p>
+    <h2>Lost it?<br>Let’s <em>find it.</em></h2>
+    <p>Post a report, check nearby finds and help get belongings back to their owners.</p>
+  </div>
+  <img class="art" src="/assets/find.svg" alt="">
+</section>
+<section class="access">
+  <div class="auth-form">
+    <div class="small-brand">{{ brand() }}</div>
+    <h1>{{ heading }}</h1>
+    <p>{{ subtitle }}</p>
+    {{ notices() }}
+    <form class="stack" method="post">
+      {{ csrf() }}
+      {% if mode=='register' %}{{ input('name','Full name',placeholder='Your name',auto='name') }}{% endif %}
+      {% if mode in ['login','register','forgot'] %}{{ input('email','Email address','email','you@example.com',auto='email') }}{% endif %}
+      {% if mode=='admin' %}{{ input('username','Username',placeholder='Admin username',auto='username') }}{% endif %}
+      {% if mode=='verify' %}{{ input('code','Verification code',placeholder='000000',auto='one-time-code',limit=6) }}{% endif %}
+      {% if mode in ['admin','login','register','reset'] %}
+        {% set new = mode in ['register','reset'] %}
+        {{ input('password','New password' if mode=='reset' else 'Password','password','At least 8 characters' if new else 'Enter your password',auto='new-password' if new else 'current-password',limit=128 if new else 255) }}
+      {% endif %}
+      {% if mode=='reset' %}{{ input('confirm_password','Confirm password','password',auto='new-password',limit=128) }}{% endif %}
+      {% if mode=='login' %}<a class="forgot" href="/forgot-password">Forgot password?</a>{% endif %}
+      <button class="btn wide">{{ action }}{{ icon('arrow') }}</button>
+    </form>
+    {% if mode=='login' %}
+      <p class="center">New to Kaplag? <a href="/register">Create an account</a></p>
+      <a class="admin-link" href="/admin/login">{{ icon('shield') }} Admin sign in</a>
+    {% else %}
+      {% if mode=='verify' %}<p class="center"><a href="/forgot-password">Request another code</a></p>{% endif %}
+      <p class="center"><a href="/login">Back to sign in</a></p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
