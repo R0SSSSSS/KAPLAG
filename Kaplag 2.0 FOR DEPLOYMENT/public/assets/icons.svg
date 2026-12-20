@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1116 0 M15 10a3 3 0 11-6 0 3 3 0 016 0"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+<symbol id="exit" viewBox="0 0 24 24"><path d="M10 3H4v18h6m-1-9h12m-5-5 5 5-5 5"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><path d="M17 10a7 7 0 11-14 0 7 7 0 0114 0m-2 5 6 6"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+<symbol id="eye" viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12 12 27 2 12M15 12a3 3 0 11-6 0 3 3 0 016 0"/></symbol>
+<symbol id="shield" viewBox="0 0 24 24"><path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6zM8 12l3 3 5-6"/></symbol>
+<symbol id="trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15m-9 5v5m4-5v5"/></symbol>
+<symbol id="bag" viewBox="0 0 24 24"><path d="M4 21V10a8 8 0 0116 0v11zM8 21v-7h8v7M9 9h6"/></symbol>
+<symbol id="file" viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 4h4"/></symbol>
+<symbol id="key" viewBox="0 0 24 24"><path d="M22 8a6 6 0 01-8 6l-8 8H2v-5l8-8a6 6 0 1112-1M16 7h1"/></symbol>
+<symbol id="wallet" viewBox="0 0 24 24"><path d="M21 8H5a2 2 0 010-4h13v4M3 6v12q0 2 2 2h16V8m0 5h-5v3h5"/></symbol>
+<symbol id="phone" viewBox="0 0 24 24"><path d="M6 2h12v20H6zM11 18h2"/></symbol>
+</svg>

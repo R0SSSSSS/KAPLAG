@@ -3,7 +3,6 @@ import os
 import secrets
 from datetime import timedelta
 
-from dotenv import load_dotenv
 from flask import Flask, redirect, render_template, request, session, url_for
 from flask_wtf.csrf import CSRFProtect
 from mysql.connector import Error as DatabaseError
@@ -11,9 +10,12 @@ from mysql.connector import Error as DatabaseError
 from kaplag import accounts, admin, db, reports
 from kaplag.notify import mail
 
-load_dotenv()
-app = Flask(__name__, static_folder="public", static_url_path="")
 deployed = os.getenv("VERCEL") == "1"
+if not deployed:
+    from dotenv import load_dotenv
+    load_dotenv()
+
+app = Flask(__name__, static_folder="public", static_url_path="")
 secret = os.getenv("SECRET_KEY")
 configured = bool(secret and all(os.getenv(k) for k in ("DB_HOST", "DB_NAME", "DB_USER", "DB_PASSWORD")))
 app.config["SETUP_PENDING"] = deployed and not configured
@@ -23,13 +25,26 @@ def flag(name, default="false"):
     return os.getenv(name, default).lower() in ("true", "1", "yes")
 
 
+def mail_config():
+    # Optional SMTP settings must not prevent Flask from handling web requests.
+    raw = (os.getenv("MAIL_PORT") or "").strip()
+    try:
+        port = int(raw or "587")
+        if not 1 <= port <= 65535:
+            raise ValueError
+    except ValueError:
+        app.logger.warning("Invalid MAIL_PORT. Email delivery is disabled until corrected.")
+        return None, 587
+    return os.getenv("MAIL_SERVER"), port
+
+
+mail_server, mail_port = mail_config()
 app.config.update(
     SECRET_KEY=secret or secrets.token_hex(32),
     MAX_CONTENT_LENGTH=4 * 1024 * 1024,
     SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SECURE=deployed,
     SESSION_COOKIE_SAMESITE="Lax", PERMANENT_SESSION_LIFETIME=timedelta(hours=12),
-    MAIL_SERVER=os.getenv("MAIL_SERVER"),
-    MAIL_PORT=int(os.getenv("MAIL_PORT") or 587),
+    MAIL_SERVER=mail_server, MAIL_PORT=mail_port,
     MAIL_USERNAME=os.getenv("MAIL_USERNAME"), MAIL_PASSWORD=os.getenv("MAIL_PASSWORD"),
     MAIL_DEFAULT_SENDER=os.getenv("MAIL_DEFAULT_SENDER") or os.getenv("MAIL_USERNAME"),
     MAIL_USE_SSL=flag("MAIL_USE_SSL"),

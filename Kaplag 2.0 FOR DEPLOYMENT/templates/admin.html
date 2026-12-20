@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Review reports{% endblock %}
+{% block content %}
+<p class="eyebrow">Administration</p><h1>Review reports</h1>
+<p>Check the details and photo before making a report visible.</p>
+<nav class="tabs" aria-label="Review status">
+  {% for value,label in [('pending','Pending'),('live','Live'),('closed','Closed'),('all','All')] %}
+  <a href="/admin?view={{ value }}" {% if view==value %}aria-current="page"{% endif %}>{{ label }}</a>
+  {% endfor %}
+</nav>
+<div class="queue">
+{% for item in items %}
+<article>
+  <a class="summary" href="/item/{{ item.id }}">{{ photo(item) }}
+    <div><div class="line">{{ state(item) }}</div><h3>{{ item.title }}</h3><small>{{ item.location }} · {{ item.reporter_name }} · {{ item.reported_at.strftime('%b %d') if item.reported_at }}</small></div>
+  </a>
+  <div class="line">
+    <a href="/item/{{ item.id }}" class="btn light">Details</a>
+    {% if not item.approved and not item.claimed %}{{ approve(item) }}{% endif %}
+    <form method="post" action="/admin/delete/{{ item.id }}" data-confirm="Delete this report permanently?">
+      {{ csrf() }}<button class="btn danger" aria-label="Delete {{ item.title }}" title="Delete report">{{ icon('trash') }}</button>
+    </form>
+  </div>
+</article>
+{% else %}<div class="empty"><h2>Nothing here yet</h2><p>No reports match this status.</p></div>{% endfor %}
+</div>
+{% endblock %}
