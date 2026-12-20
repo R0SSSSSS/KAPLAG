@@ -4,7 +4,6 @@ from pathlib import Path
 
 from flask import (Blueprint, abort, current_app, flash, redirect, render_template,
                    request, send_file, send_from_directory, session, url_for)
-from PIL import Image, ImageOps
 
 from . import db
 from .accounts import field, valid_email
@@ -50,6 +49,7 @@ def profile():
 
 
 def photo_bytes(upload):
+    from PIL import Image, ImageOps
     data = upload.read(3 * 1024 * 1024 + 1)
     if len(data) > 3 * 1024 * 1024:
         raise ValueError
@@ -79,6 +79,12 @@ def report():
         upload = request.files.get("image")
         filename = None
         if upload and upload.filename:
+            try:
+                from PIL import Image
+            except (ImportError, OSError):
+                current_app.logger.exception("Unable to load the image processor")
+                flash("Photo processing is temporarily unavailable. You can submit without a photo.", "error")
+                return render_template("report.html", categories=CATEGORIES), 503
             try:
                 photo = photo_bytes(upload)
             except (ValueError, OSError, SyntaxError, Image.DecompressionBombError):

@@ -13,6 +13,14 @@ from kaplag import db
 
 
 class Screens(unittest.TestCase):
+    def test_bad_port(self):
+        with patch.dict(os.environ, DB_PORT="invalid"), app.test_client() as client:
+            app.config.update(TESTING=True, WTF_CSRF_ENABLED=False)
+            self.addCleanup(app.config.update, WTF_CSRF_ENABLED=True)
+            response = client.post("/login", data={"email":"test@example.org", "password":"abc"})
+            self.assertEqual(response.status_code, 503)
+            self.assertEqual(client.get("/login").status_code, 200)
+
     def test_public(self):
         app.config.update(TESTING=True, WTF_CSRF_ENABLED=True)
         with app.test_client() as client:
