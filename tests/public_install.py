@@ -10,6 +10,15 @@ with TemporaryDirectory() as profile, sync_playwright() as playwright:
         page.goto("https://kaplag.vercel.app/", wait_until="networkidle")
         page.wait_for_function("!!navigator.serviceWorker.controller", timeout=15000)
         assert page.locator(".mast [data-install]").is_visible()
+        # Confirm the admin gate and enabled form with an anonymous GET only.
+        result = page.goto("https://kaplag.vercel.app/admin")
+        assert result.status == 200 and page.url == "https://kaplag.vercel.app/admin/login"
+        assert result.request.redirected_from is not None
+        assert page.locator('input[name="username"]').is_visible()
+        assert page.locator('input[type="password"]').is_visible()
+        assert page.get_by_role("button", name="Sign in as admin").is_enabled()
+        print("Verified admin redirect and enabled sign-in page, HTTP", result.status)
+        page.goto("https://kaplag.vercel.app/", wait_until="networkidle")
         devtools = context.new_cdp_session(page)
         manifest = devtools.send("Page.getAppManifest")
         assert not manifest["errors"], manifest["errors"]
