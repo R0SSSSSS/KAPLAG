@@ -58,8 +58,11 @@ small,.sub,time { font-size:.875rem; font-weight:450 }
 .pitch h2 { font-size:clamp(2.5rem,4.25vw,4.75rem); font-weight:690; letter-spacing:-.06em; line-height:1.06; margin-bottom:18px }
 .pitch em { font-style:normal; color:var(--accent) }
 .pitch p { max-width:390px; color:#4f506a; font-size:clamp(1rem,1.3vw,1.14rem) }
-.art { width:100%; position:absolute; bottom:0; left:0; height:51%; object-fit:contain;
-  object-position:center bottom; mask-image:linear-gradient(transparent,#000 16%); z-index:-1 }
+.art {
+  position:absolute; bottom:0; left:50%; transform:translateX(-50%); max-height:51%; max-width:100%;
+  mask-image:linear-gradient(transparent,#000 14%),linear-gradient(90deg,transparent,#000 9%,#000 90%,transparent);
+  mask-composite:intersect; z-index:-1
+}
 .access { display:grid; place-items:center; padding:36px }
 .auth-form { width:min(100%,404px) }
 .auth-symbol,.event-icon,.stats span,.empty>.icon {
@@ -222,6 +225,7 @@ summary { display:list-item }
   .page { padding-top:28px }
   .banner { margin-bottom:19px }
   .banner p:last-child { font-size:.95rem }
+  .search :is(input,select) { font-size:1rem }
   .search { grid-template-columns:1fr auto; gap:9px; padding:10px; margin:0 0 22px }
   .query { grid-column:1/-1 }
   .toolbar small { margin-left:0 }
@@ -243,6 +247,7 @@ summary { display:list-item }
   .stats { gap:7px; margin:22px 0 }
   .stats>div { padding:13px 9px }
   .stats small { font-size:.8rem }
+  .summary time { white-space:nowrap; font-size:inherit }
   .activity-list time { margin:0; width:100% }
   .activity-list article { gap:10px }
   .search .btn { padding:0 14px }

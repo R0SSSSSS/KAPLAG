@@ -15,7 +15,7 @@
 {% for item in items %}
 <article>
   <a class="summary" href="/item/{{ item.id }}">{{ photo(item) }}
-    <div><div class="line">{{ state(item) }}</div><h3>{{ item.title }}</h3><small>{{ icon('pin') }} {{ item.location }} · {{ item.reporter_name }} · {{ item.reported_at.strftime('%b %d, %Y') if item.reported_at }}</small></div>
+    <div><div class="line">{{ state(item) }}</div><h3>{{ item.title }}</h3><small>{{ icon('pin') }} {{ item.location }} · {{ item.reporter_name }} · <time>{{ item.reported_at.strftime('%b %d, %Y') if item.reported_at }}</time></small></div>
   </a>
   <div class="line">
     <a href="/item/{{ item.id }}" class="btn light">Details</a>
