@@ -17,8 +17,14 @@ def valid_email(value):
     return len(value) <= 150 and bool(re.fullmatch(r"[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+", value))
 
 
+def report_intent():
+    # Only pass known report types through sign-up. Never redirect to a supplied URL.
+    status = request.args.get("report")
+    return status if status in ("lost", "found") else None
+
+
 def form(mode):
-    return render_template("auth.html", mode=mode)
+    return render_template("auth.html", mode=mode, intent=report_intent())
 
 
 def field(name):
@@ -40,8 +46,8 @@ def register():
             except UniqueViolation:
                 flash("That email is already registered. Sign in or reset your password.", "error")
             else:
-                flash("Your account is ready. Sign in to browse reports.", "success")
-                return redirect(url_for("accounts.login"))
+                flash("Your account is ready. Sign in to continue.", "success")
+                return redirect(url_for("accounts.login", report=report_intent()))
     return form("register")
 
 
@@ -54,6 +60,8 @@ def login():
             session.clear()
             session.permanent = True
             session.update(user_id=user["id"], user_name=user["name"], email=user["email"])
+            if report_intent():
+                return redirect(url_for("reports.report", status=report_intent()))
             return redirect(url_for("reports.index"))
         flash("Check your email and password and try again.", "error")
     return form("login")

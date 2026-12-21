@@ -22,7 +22,9 @@
   <div class="auth-form">
     <div class="small-brand">{{ brand() }}</div>
     <h1>{{ heading }}</h1>
-    <p>{{ subtitle }}</p>
+    {% if intent and mode in ('login','register') %}
+      <p>{{ 'Sign in' if mode=='login' else 'Join Kaplag' }} to report {{ 'an item you lost' if intent=='lost' else 'an item you found' }}.</p>
+    {% else %}<p>{{ subtitle }}</p>{% endif %}
     {{ notices() }}
     {% if config.SETUP_PENDING %}<div class="notice" role="status">Preview only. Account access will open once the site administrator finishes setup.</div>{% endif %}
     <form class="stack" method="post">
@@ -40,11 +42,11 @@
       <button class="btn wide" {% if config.SETUP_PENDING %}disabled{% endif %}>{{ action }}{{ icon('arrow') }}</button>
     </form>
     {% if mode=='login' %}
-      <p class="center">New to Kaplag? <a href="/register">Create an account</a></p>
+      <p class="center">New to Kaplag? <a href="{{ url_for('accounts.register', report=intent) }}">Create an account</a></p>
       <a class="admin-link" href="/admin/login">{{ icon('shield') }} Admin sign in</a>
     {% else %}
       {% if mode=='verify' %}<p class="center"><a href="/forgot-password">Request another code</a></p>{% endif %}
-      <p class="center"><a href="/login">Back to sign in</a></p>
+      <p class="center"><a href="{{ url_for('accounts.login', report=intent if mode=='register' else none) }}">Back to sign in</a></p>
     {% endif %}
   </div>
 </section>

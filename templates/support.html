@@ -10,5 +10,6 @@
   {% for address in [config.SUPPORT_EMAIL, config.SUPPORT_EMAIL_2] if address %}
     <a href="mailto:{{ address|urlencode }}">Email support team {{ loop.index }} {{ icon('arrow') }}</a>
   {% endfor %}
+  <button type="button" data-install hidden class="btn">Install Kaplag {{ icon('arrow') }}</button>
 </section></div>
 {% endblock %}

@@ -1,0 +1,30 @@
+{
+  "name": "Kaplag – Lost & Found",
+  "short_name": "Kaplag",
+  "description": "Report a lost or found item and search your community board.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#5141da",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "/assets/kaplag-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/kaplag-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/kaplag-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 540" fill="none" stroke="#231e49" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.5">
+  <defs>
+    <clipPath id="city"><path d="M85 409C18 311 76 179 180 131 287 83 300 0 448 50c139 47 143 165 137 222-7 70 55 95-20 161-69 60-130 23-221 50-130 38-217-13-259-74Z"/></clipPath>
+    <linearGradient id="violet" x2=".28" y2="1">
+      <stop stop-color="#9686ff"/><stop offset="1" stop-color="#6550e2"/>
+    </linearGradient>
+    <linearGradient id="pocket" x2="0" y2="1">
+      <stop stop-color="#ffe07c"/><stop offset="1" stop-color="#ffb436"/>
+    </linearGradient>
+    <linearGradient id="pin" x2=".4" y2="1">
+      <stop stop-color="#87f2ca"/><stop offset="1" stop-color="#3ac79d"/>
+    </linearGradient>
+    <path id="shine" d="M0-21Q2-3 18 0Q3 2 0 21Q-3 3-18 0Q-3-3 0-21Z"/>
+  </defs>
+  <!-- Neighbourhood map and walking trail -->
+  <g clip-path="url(#city)" stroke="none">
+    <path fill="#efedff" d="M0 0h640v540H0z"/>
+    <g transform="rotate(-22 320 270)" fill="#e5e1fc" stroke="#f9f8ff" stroke-width="9">
+      <path d="M-50 130H195v74H-50zm0 74h170v178H-50zM195-10h149v214H195zM344 55h76v149h-76zM420 55h222v104H420zm0 104h180v107H420zm0 107h90v82h-90zM510 266h160v180H510zM-10 382h300v86H-10zm300-34h220v170H290z"/>
+      <path d="M-20 303Q60 286 150 321T412 302T654 249" fill="none" stroke-width="21"/>
+    </g>
+  </g>
+  <ellipse cx="331" cy="460" rx="226" ry="24" fill="#ded9f7" stroke="none"/>
+  <ellipse cx="330" cy="454" rx="164" ry="14" fill="#c3bcea" stroke="none"/>
+  <path d="M71 311C5 280 34 217 90 232c47 13 22 62 2 31-17-27 78-73 130-64M435 290c192 41 222-104 135-112-50-5-93 24-76 43s41-25 2-35" stroke="#9184ea" stroke-dasharray="7 12" stroke-width="4"/>
+  <circle cx="72" cy="311" r="7" fill="#958aff" stroke="none"/>
+  <!-- Backpack, shoulder strap, canvas panels and zip pulls -->
+  <g transform="rotate(-9 319 283)">
+    <path d="M390 188c108 16 126 183 49 229l-42-14c74-74 41-165-20-176Z" fill="#4c39bb"/>
+    <path d="M413 203q44 31 48 110" stroke="#8976ff" stroke-width="6"/>
+    <rect x="270" y="71" width="99" height="104" rx="43" stroke-width="25"/>
+    <rect x="270" y="71" width="99" height="104" rx="43" stroke-width="16" stroke="#ffc04c"/>
+    <path d="M286 82q15-15 41-11" stroke="#fff3b3" stroke-width="5"/>
+    <path d="M194 404V260Q194 102 312 102h12c84 0 137 64 137 154v145q0 41-38 41h-94Z" fill="#4e3ac4"/>
+    <path d="M329 114c72 6 106 64 106 148v92" stroke="#9e91fa" stroke-width="5"/>
+    <path d="M350 113q93 23 93 154" stroke-width="3.5"/>
+    <path d="M397 312h67v86q0 37-40 37h-27Z" fill="#7664ed"/>
+    <path d="M401 329h62m-30 9v66" stroke="#45359f" stroke-dasharray="5 7" stroke-width="3"/>
+    <rect x="124" y="299" width="94" height="119" rx="24" fill="#5848bf"/>
+    <path d="M133 320h56" stroke="#b4a7ff"/>
+    <path d="M149 391V261c0-87 44-159 137-159 87 0 127 70 127 154v141q0 45-40 45H198q-49 0-49-51Z" fill="url(#violet)"/>
+    <path d="M158 252q8-128 118-141" stroke="#b6acff" stroke-width="7"/>
+    <path d="M156 413q20 16 47 16h163q29 0 45-27" stroke="#433499" stroke-width="3.5"/>
+    <path d="M174 246c2-64 42-112 105-112 66 0 104 47 108 108" stroke="#423593" stroke-width="10"/>
+    <path d="M174 243c4-65 42-110 105-110s102 44 108 106" stroke="#f9f5ff" stroke-width="5.5"/>
+    <path d="M184 195v20m12-16v18" stroke-width="6"/>
+    <path d="m180 207-5 23q0 6 13 5l1-27zM193 211v25q2 4 12 1l-4-26Z" fill="#ffc846" stroke-width="3.5"/>
+    <path d="m279 172 33 33-33 33-33-33z" fill="#fff6dc"/>
+    <path d="M272 199v13m14-13v13" stroke-width="5"/>
+    <rect x="173" y="271" width="213" height="144" rx="28" fill="#503dc5" stroke="none"/>
+    <rect x="174" y="263" width="211" height="140" rx="25" fill="#e88d21"/>
+    <rect x="167" y="263" width="208" height="140" rx="25" fill="url(#pocket)"/>
+    <path d="M169 308h204V290q0-26-26-26H194q-25 0-25 25Z" fill="#ffce50"/>
+    <path d="M180 284q2-10 15-10h146" stroke="#ffedac" stroke-width="5"/>
+    <path d="M174 316h197" stroke="#e59b2d" stroke-width="4"/>
+    <path d="M179 336v36q0 20 19 20h144q21 0 21-19v-37" stroke="#9d5d23" stroke-dasharray="5 7" stroke-width="2.5"/>
+    <path d="M326 309v16"/>
+    <rect x="318" y="320" width="16" height="28" rx="5" fill="#fff"/>
+    <path d="M326 337v2" stroke-width="3"/>
+    <path d="M251 352h42" stroke-width="9"/>
+    <path d="M252 352h17" stroke="white" stroke-width="3"/>
+  </g>
+  <!-- Leather wallet and cards -->
+  <g transform="rotate(13 466 394)">
+    <rect x="368" y="328" width="206" height="130" rx="19" fill="#d35646"/>
+    <g transform="rotate(-18 435 341)">
+      <rect x="385" y="306" width="132" height="77" rx="9" fill="#fff"/>
+      <path d="M399 322h42" stroke="#8176cf" stroke-width="7"/>
+    </g>
+    <g transform="rotate(-7 471 346)">
+      <rect x="415" y="305" width="140" height="95" rx="11" fill="#76ddb9"/>
+      <path d="M416 328h138" stroke-width="13"/>
+    </g>
+    <rect x="368" y="343" width="206" height="124" rx="19" fill="#ff8969"/>
+    <path d="M380 365q0-11 11-11h149" stroke="#ffb997" stroke-width="5"/>
+    <path d="M379 382v58q0 15 14 15h156q13 0 13-14v-10" stroke="#9b4842" stroke-width="2.6" stroke-dasharray="5 7"/>
+    <path d="M579 382h-53a21 21 0 0 0 0 42h53Z" fill="#ffc49d"/>
+    <circle cx="528" cy="403" r="7.5" fill="#ffcb55"/>
+  </g>
+  <!-- Key ring -->
+  <g transform="translate(129 391) rotate(28)">
+    <path d="M22 22h115v22h-18v-9h-17v9H22Z" fill="#afa5e1" transform="rotate(-27 30 27)"/>
+    <path d="M25-16h122v31h-19V3h-15v12H97V3H81v12H25Z" fill="#ffca46"/>
+    <path d="M60-5h78" stroke="#fff2b0"/>
+    <circle r="49" fill="#ee9229"/><circle cy="-6" r="48" fill="#ffd363"/>
+    <circle cy="-6" r="21" fill="#eeeaff"/>
+    <path d="M-37-8q1-25 29-33" stroke="white" stroke-width="5"/>
+  </g>
+  <!-- Destination marker -->
+  <g transform="rotate(12 486 110)">
+    <path d="M486 213c-18-17-69-67-69-110a69 69 0 1 1 138 0c0 43-52 94-69 110Z" fill="url(#pin)"/>
+    <path d="M430 97q4-42 47-50" stroke="#ceffea" stroke-width="7"/>
+    <circle cx="486" cy="103" r="32" fill="#fff"/>
+    <use href="#shine" transform="translate(486 103) scale(.87)" fill="#ffcc48" stroke-width="3.7"/>
+  </g>
+  <use href="#shine" transform="translate(126 124) scale(1.3)" fill="#ffd056" stroke-width="3.5"/>
+  <use href="#shine" transform="translate(597 312) scale(.92)" fill="#ffcc4b"/>
+  <use href="#shine" transform="translate(321 494) scale(.7)" fill="#9c8bff"/>
+  <path d="m194 99-18-17m39 4-7-27m27 19 7-22M561 63l16-17m-5 38 25-5" stroke-width="6"/>
+</svg>

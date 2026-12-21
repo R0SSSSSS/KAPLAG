@@ -34,10 +34,47 @@ def inspect(page):
 
 with sync_playwright() as driver:
     browser = driver.chromium.launch(channel="chrome", headless=True)
+    import base64
+    for test_width in [360, 1366]:
+        preview = browser.new_page(viewport={"width": test_width, "height": 850}, reduced_motion="reduce")
+        preview.goto(base + "/", wait_until="networkidle")
+        shot = base64.b64encode(preview.screenshot(type="jpeg", quality=77, full_page=True)).decode()
+        for i in range(0, len(shot), 4000):
+            print("LANDING%d " % test_width + shot[i:i+4000], flush=True)
+        preview.close()
     for width in (360, 1366):
         page = browser.new_page(viewport={"width": width, "height": 850})
         errors = []
         page.on("pageerror", lambda exc: errors.append(str(exc)))
+        page.goto(base + "/")
+        inspect(page)
+        page.evaluate("navigator.serviceWorker.ready.then(() => true)")
+        page.wait_for_function("!!navigator.serviceWorker.controller")
+        page.locator(".mast [data-install]").click()
+        page.locator("#install-guide[open]").wait_for()
+        page.keyboard.press("Escape")
+        page.evaluate("""() => {
+            const offer = new Event('beforeinstallprompt', {cancelable: true});
+            offer.prompt = () => { window.offered = true };
+            window.dispatchEvent(offer);
+        }""")
+        page.locator(".mast [data-install]").click()
+        assert page.evaluate("window.offered")
+        page.evaluate("window.dispatchEvent(new Event('appinstalled'))")
+        assert page.locator(".mast [data-install]").is_hidden()
+        page.context.set_offline(True)
+        page.goto(base + "/profile")
+        assert page.locator("h1").inner_text() == "You’re offline"
+        page.context.set_offline(False)
+        page.click("a[href='/']")
+        page.wait_for_url(base + "/")
+        item_type = "lost" if width == 360 else "found"
+        page.locator(f".choices a[href='/login?report={item_type}']").click()
+        inspect(page)
+        page.get_by_text("Create an account").click()
+        page.wait_for_url(base + "/register?report=" + item_type)
+        page.get_by_text("Back to sign in").click()
+        page.wait_for_url(base + "/login?report=" + item_type)
         page.goto(base + "/login")
         inspect(page)
         page.locator(".reveal").click()
@@ -56,6 +93,12 @@ with sync_playwright() as driver:
         page.click(".wide")
         page.wait_for_url(base + "/")
         inspect(page)
+        assert page.locator(".banner").is_visible()
+        assert page.evaluate("""async () => {
+          const paths = await Promise.all((await caches.keys()).map(async key =>
+            (await (await caches.open(key)).keys()).map(r => new URL(r.url).pathname)));
+          return paths.flat().join() === '/offline.html';
+        }""")
         page.click("header a[href='/report']")
         inspect(page)
         upload = io.BytesIO()

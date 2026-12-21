@@ -1,6 +1,14 @@
 # Kaplag for Supabase and Vercel
 
-This is the `kaplag-supabase` branch. It keeps the Flask sign-in screens, Werkzeug password hashes, admin moderation and recovery emails. PostgreSQL stores the data, including photos. Member accounts live in `kaplag.users`. Supabase Auth and Storage are separate services and are not used here.
+Kaplag uses the Flask sign-in screens, Werkzeug password hashes, admin moderation and recovery emails. PostgreSQL stores the data, including photos. Member accounts live in `kaplag.users`. Supabase Auth and Storage are separate services and are not used here.
+
+## Homepage and installation
+
+Guests at `/` see the landing page. Signing in opens the board unless the visitor selected a lost or found report. That choice carries through registration and sign-in. The public homepage works without a database connection.
+
+Open the HTTPS site and select **Install app** on the homepage or **Install Kaplag** in Help. The app uses the same accounts and reports in a standalone window. On iPhone or iPad, use Safari’s Share menu and Add to Home Screen. The service worker stores only the static offline notice. Viewing records and submitting forms require a connection.
+
+The landing page and install support require no new environment variables, SQL or setup steps for an existing installation.
 
 ## 1. Create a test database
 

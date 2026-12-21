@@ -1,5 +1,6 @@
 """Run against a disposable local PostgreSQL database named kaplag_test only."""
 import io
+import json
 import os
 import re
 import unittest
@@ -28,11 +29,38 @@ class Screens(unittest.TestCase):
                 with client.get(path) as response:
                     self.assertEqual(response.status_code, 200, path)
             self.assertEqual(client.post("/login", data={}).status_code, 400)
-            self.assertEqual(client.get("/").status_code, 302)
+            with patch("kaplag.db.connection", side_effect=AssertionError("Guest home used the database")):
+                home = client.get("/?q=example")
+                self.assertEqual(home.status_code, 200)
+                self.assertIn(b"Community lost", home.data)
+                self.assertIn(b"/manifest.webmanifest", home.data)
+                self.assertIn("no-store", home.headers["Cache-Control"])
+                for path in ("/profile", "/report", "/item/1", "/claim/1"):
+                    self.assertEqual(client.get(path).location, "/login", path)
+                self.assertEqual(client.post("/report").location, "/login")
             self.assertEqual(client.get("/admin").location, "/admin/login")
             self.assertEqual(client.get("/uploads/private.jpg").status_code, 302)
             for template in app.jinja_env.list_templates():
                 app.jinja_env.get_template(template)
+
+    def test_install_assets(self):
+        with app.test_client() as client:
+            for path in ("/sw.js", "/offline.html", "/assets/install.js", "/assets/install.css",
+                         "/assets/reunion.svg", "/assets/landing.css"):
+                with client.get(path) as response:
+                    self.assertEqual(response.status_code, 200, path)
+            with client.get("/manifest.webmanifest") as response:
+                manifest = json.loads(response.data)
+            self.assertEqual(manifest["start_url"], "/")
+            self.assertEqual(manifest["display"], "standalone")
+            self.assertEqual(manifest["scope"], "/")
+            self.assertTrue({"192x192", "512x512"} <= {i["sizes"] for i in manifest["icons"]})
+            for icon in manifest["icons"] + [{"src":"/assets/kaplag-180.png", "sizes":"180x180"}]:
+                with client.get(icon["src"]) as response:
+                    with Image.open(io.BytesIO(response.data)) as img:
+                        self.assertEqual(img.format, "PNG")
+                        self.assertEqual(f"{img.width}x{img.height}", icon["sizes"])
+                        img.load()
 
 
 @unittest.skipUnless(os.getenv("DB_NAME") == "kaplag_test" and
@@ -56,6 +84,18 @@ class Reports(unittest.TestCase):
             created = browser.post("/register", data=dict(name="Test User", **credentials))
             self.assertEqual(created.location, "/login")
             self.assertEqual(browser.post("/login", data=credentials).location, "/")
+
+    def test_landing_flow(self):
+        for status in ("lost", "found"):
+            client = app.test_client()
+            info = dict(email=uuid4().hex + "@example.org", password=uuid4().hex)
+            signup = client.post("/register?report=" + status, data=dict(name="Ana", **info))
+            self.assertEqual(signup.location, "/login?report=" + status)
+            result = client.post(signup.location, data=info)
+            self.assertEqual(result.location, "/report?status=" + status)
+            self.assertIn(b"Community board", client.get("/").data)
+        unsafe = app.test_client().post("/login?report=https://example.org", data=self.credentials)
+        self.assertEqual(unsafe.location, "/")
 
     def test_dupe_and_limited_role(self):
         other = app.test_client()

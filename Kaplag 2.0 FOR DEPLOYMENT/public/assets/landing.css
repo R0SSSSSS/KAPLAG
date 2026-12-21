@@ -1,0 +1,121 @@
+/* Public entrance. The private item board keeps its own layout. */
+.landing { background:#fff; color:#1c1a38; --ink:#1c1a38; --accent:#5642df; --muted:#585875 }
+.landing .wrap { width:min(1176px,89%) }
+.landing header { border-color:#eeedf6 }
+.mast,.mast .access-links,.get-app,.kicker,.choices,.board-link,.app-band,.landing footer { display:flex; align-items:center }
+.mast { min-height:86px; justify-content:space-between; gap:18px }
+.mast nav { gap:clamp(18px,3vw,42px); margin-left:5% }
+.mast nav a,.get-app,.access-links>a:first-child,.landing footer a:not(.brand) {
+  color:var(--ink); font-size:.96rem; font-weight:590; padding:10px 0
+}
+.mast nav a:hover,.get-app:hover,.access-links>a:first-child:hover,.landing footer a:not(.brand):hover {
+  text-decoration:none; color:var(--accent); background:none
+}
+.get-app { gap:7px }
+.get-app .icon { width:18px }
+.access-links { gap:26px }
+.landing .btn { border-radius:50px; padding:0 23px; min-height:48px; font-weight:660 }
+.landing .btn .icon { stroke-width:2.2 }
+.hero { display:grid; grid-template-columns:48% 52%; align-items:center; padding:clamp(54px,5.1vw,86px) 0 clamp(66px,6vw,96px) }
+.kicker { gap:8px; color:var(--accent); text-transform:uppercase; letter-spacing:.135em; font-weight:760; font-size:.79rem }
+.kicker .icon { width:20px; height:20px; stroke-width:2.25 }
+.hero h1 { font-size:clamp(4rem,7.1vw,6.35rem); line-height:1.025; font-weight:810; letter-spacing:-.073em; margin:22px 0 34px }
+.hero em { font-style:normal; position:relative; color:var(--accent); white-space:nowrap }
+.hero em svg { width:100%; height:.215em; position:absolute; left:0; bottom:-.045em; z-index:0 }
+.lede { font-size:clamp(1.04rem,1.4vw,1.17rem); line-height:1.65; max-width:445px; margin-right:26px }
+.choices { margin:32px 0 20px; gap:13px }
+.choices .btn { min-height:56px; font-size:1rem; padding:0 clamp(17px,1.8vw,27px); box-shadow:0 5px 12px #5545dd1d }
+.choices .outline { color:var(--accent); background:#fff; border:1.6px solid #8a7aee; box-shadow:none }
+.choices .outline:hover { background:#f3f1ff; border-color:var(--accent) }
+.board-link { width:fit-content; gap:7px; font-size:.925rem; color:#5041bf; padding:4px 0 }
+.hero-art { display:block; width:105%; height:auto; margin-left:-2% }
+.welcome h2 { font-weight:765; font-size:clamp(2rem,3.4vw,2.9rem); letter-spacing:-.055em }
+#how { background:#f6f5ff; padding:66px 0 84px; text-align:center }
+.steps { padding:0; margin:40px 0 0; display:grid; grid-template-columns:repeat(3,1fr); gap:24px; list-style:none; text-align:left }
+.steps li { padding:28px 30px 32px; background:white; border:1px solid #eae8fa; border-radius:24px }
+.steps li div { display:flex; align-items:center; justify-content:space-between; color:#777291;
+  font-weight:720; letter-spacing:.06em; font-size:.94rem }
+.steps svg { height:54px; width:54px; stroke:#221f45; stroke-width:2; fill:none; stroke-linecap:round; stroke-linejoin:round }
+.steps h3 { font-size:1.36rem; letter-spacing:-.038em; margin:22px 0 9px }
+.steps p,.questions p { line-height:1.65 }
+.questions { display:grid; grid-template-columns:41% 59%; padding:94px 0 }
+.questions h2 { max-width:300px }
+.questions details { border-bottom:1px solid var(--line) }
+.questions details:first-child { border-top:1px solid var(--line) }
+.questions summary { display:flex; justify-content:space-between; align-items:center; gap:15px; padding:20px 0; font-size:1.08rem }
+.questions summary::-webkit-details-marker { display:none }
+.questions summary::after { content:"+"; font-size:1.6rem; line-height:1; color:var(--accent); font-weight:480 }
+.questions [open] summary::after { content:"−" }
+.questions p { margin:0 26px 22px 0 }
+.questions .get-app { color:var(--accent); margin:-14px 0 12px }
+.app-band { gap:24px; padding:44px 5%; background:#ebe8ff; border-radius:28px }
+.app-band h2 { font-size:clamp(1.7rem,3vw,2.25rem) }
+.app-band p { margin-top:7px }
+.app-band .btn { flex:none; margin-left:auto }
+.landing footer { padding:48px 0; gap:28px; flex-wrap:wrap }
+.landing footer .brand { margin-right:auto }
+.landing footer a:not(.brand) { color:var(--muted); font-size:.9rem }
+@media(max-width:1040px) {
+  .landing .wrap { width:92% }
+  .mast nav { margin-left:0 }
+  .hero h1 { font-size:7.55vw }
+  .choices { gap:9px }
+  .choices .btn { padding:0 16px; font-size:.94rem; gap:7px }
+  .steps { gap:14px }
+  .steps li { padding:22px }
+}
+@media(max-width:850px) {
+  .mast nav a { display:none }
+  .mast nav { margin-left:auto }
+  .hero { grid-template-columns:51% 49% }
+  .hero h1 { font-size:8vw }
+  .choices .btn { min-height:50px; padding:0 13px }
+  .steps h3 { font-size:1.19rem }
+}
+@media(max-width:740px) {
+  .mast { min-height:72px; gap:16px }
+  .landing .wrap { width:89% }
+  .access-links { gap:16px }
+  .access-links .btn { min-height:41px; padding:0 15px; font-size:.875rem }
+  .access-links .icon { display:none }
+  .hero { display:flex; flex-direction:column; padding:44px 0 40px; text-align:center }
+  .hero h1 { font-size:clamp(3.3rem,13.8vw,5rem); margin:17px 0 24px }
+  .kicker { font-size:.71rem; justify-content:center }
+  .lede { font-size:1rem; margin:auto; max-width:390px; line-height:1.55 }
+  .choices { justify-content:center; margin:24px auto 11px; gap:10px }
+  .choices .btn { padding:0 17px; font-size:.92rem }
+  .board-link { margin:auto; font-size:.87rem }
+  .hero-art { width:min(100%,450px); margin:22px 0 0 }
+  #how,.questions { padding:52px 0 }
+  .questions,.steps { grid-template-columns:1fr; gap:16px }
+  .questions h2 { max-width:none; margin-bottom:12px }
+  .steps { margin-top:28px }
+  .steps svg { height:45px; width:45px }
+  .steps h3 { margin-top:14px }
+  .app-band { flex-direction:column; padding:32px 20px; text-align:center; gap:16px }
+  .app-band .btn { margin:4px auto 0 }
+  .app-band img { width:55px; height:55px }
+  .landing footer { justify-content:center; gap:12px 22px; padding:34px 0 }
+  .landing footer .brand { width:100%; justify-content:center }
+}
+@media(max-width:560px) {
+  .mast .access-links .btn { display:none }
+  .mast .get-app { color:var(--accent); font-size:.875rem; padding:10px 8px; gap:6px }
+  .mast .access-links>a:first-child { font-size:.875rem }
+  .mast { gap:8px }
+}
+@media(max-width:395px) {
+  .choices .btn { padding:0 12px; font-size:.86rem; gap:5px }
+  .mast .get-app { padding:10px 3px }
+  .mast .get-app .icon { width:16px }
+  .choices .icon { width:16px }
+}
+@media(max-width:350px) {
+  .choices .btn { padding:0 10px }
+  .choices .icon,.mast .get-app .icon { display:none }
+}
+@media(prefers-reduced-motion:no-preference) {
+  html:has(.landing) { scroll-behavior:smooth }
+  .hero-art { animation:appear .48s ease-out }
+  @keyframes appear { from { opacity:0; transform:translateY(12px) } }
+}

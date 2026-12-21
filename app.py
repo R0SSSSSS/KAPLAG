@@ -69,6 +69,8 @@ def require_login():
         if not session.get("admin_logged_in"):
             return redirect(url_for("accounts.admin_login"))
     elif not (session.get("user_id") or session.get("admin_logged_in")):
+        if request.endpoint == "reports.index":
+            return render_template("landing.html", landing=True)
         return redirect(url_for("accounts.login"))
 
 

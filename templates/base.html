@@ -8,11 +8,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>{% block title %}Lost and found{% endblock %} · Kaplag</title>
+  <meta name="theme-color" content="#5141da">
+  <meta name="apple-mobile-web-app-title" content="Kaplag">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="apple-touch-icon" href="/assets/kaplag-180.png">
+  <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/assets/mark.svg">
   <link rel="stylesheet" href="/assets/kaplag.css">
+  <link rel="stylesheet" href="/assets/install.css">
   <script defer src="/assets/kaplag.js"></script>
+  <script defer src="/assets/install.js"></script>
+  {% block head %}{% endblock %}
 </head>
-<body class="{{ 'auth' if auth else 'app' }}">
+<body class="{{ 'landing' if landing else 'auth' if auth else 'app' }}">
 <a class="skip" href="#main">Skip to content</a>
 {% macro brand() %}<a href="{{ url_for('reports.index') }}" class="brand"><img alt="" src="/assets/mark.svg" width="38" height="38">Kaplag</a>{% endmacro %}
 {% macro notices() %}
@@ -20,6 +28,7 @@
   <div class="notice {{ kind }}" role="{{ 'alert' if kind=='error' else 'status' }}">{{ text }}</div>
   {% endfor %}
 {% endmacro %}
+{% block header %}
 {% if not auth %}
 <header><div class="wrap top">
   {{ brand() }}
@@ -37,9 +46,25 @@
   {% else %}<a class="end" href="/login">Sign in</a>{% endif %}
 </div></header>
 {% endif %}
-<main id="main" class="{{ 'auth-layout' if auth else 'wrap page' }}">
+{% endblock %}
+<main id="main" class="{{ 'welcome' if landing else 'auth-layout' if auth else 'wrap page' }}">
   {% if not auth %}{{ notices() }}{% endif %}
   {% block content %}{% endblock %}
 </main>
+{% block footer %}{% endblock %}
+{% if landing or request.endpoint=='reports.support' %}
+<dialog id="install-guide" aria-labelledby="install-title">
+  <form method="dialog"><button autofocus aria-label="Close installation guide">×</button></form>
+  <img src="/assets/mark.svg" width="48" height="48" alt="">
+  <h2 id="install-title">Install Kaplag</h2>
+  <p>Open Kaplag from your home screen. You’ll need an internet connection to use the board.</p>
+  <dl>
+    <dt>Android</dt><dd>In Chrome, tap ⋮ → Add to Home screen → Install.</dd>
+    <dt>iPhone or iPad</dt><dd>In Safari, tap Share → Add to Home Screen. Turn on Open as Web App if shown, then tap Add.</dd>
+    <dt>Computer</dt><dd>In Chrome or Edge, choose the install icon in the address bar or the install option in the browser menu.</dd>
+  </dl>
+  <p>If those options are missing, open Kaplag in a supported browser or check if it’s already installed.</p>
+</dialog>
+{% endif %}
 </body>
 </html>
