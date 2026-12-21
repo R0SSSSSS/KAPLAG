@@ -48,3 +48,30 @@ class EndpointTests(unittest.TestCase):
             self.assertIn(b"DB01", response.data)
             self.assertNotIn(b"privatevalue", response.data)
             connect.assert_not_called()
+
+    def test_safe_support_codes(self):
+        errors = [
+            ("Circuit breaker open: too many authentication errors", "DB06"),
+            ("password authentication failed", "DB03"),
+            ('database "example" does not exist', "DB08"),
+            ("permission denied for schema", "DB09"),
+            ("max client connections reached", "DB10"),
+            ("connection timeout expired", "DB11"),
+            ("network is unreachable", "DB12"),
+            ("connection refused", "DB13"),
+            ("SSL error", "DB14"),
+            ("SASL authentication error", "DB15"),
+            ("authentication error", "DB16"),
+            ("server closed connection unexpectedly", "DB17"),
+            ("unknown", "DB00"),
+        ]
+        with patch.dict(app.config, TESTING=True, WTF_CSRF_ENABLED=False), app.test_client() as client:
+            for error, expected in errors:
+                failure = psycopg.OperationalError("private-token: " + error)
+                with self.subTest(code=expected), patch("kaplag.accounts.db.one", side_effect=failure), \
+                        self.assertLogs(app.logger, level="ERROR") as logs:
+                    response = client.post("/login", data={"email": "test@example.org"})
+                    self.assertEqual(response.status_code, 503)
+                    self.assertIn(expected.encode(), response.data)
+                    self.assertNotIn(b"private-token", response.data)
+                    self.assertNotIn("private-token", str(logs.output))

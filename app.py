@@ -85,22 +85,62 @@ def privacy(response):
     return response
 
 
+def database_error_code(error):
+    """Map PostgreSQL and Supavisor failures to fixed, non-sensitive support codes."""
+    detail = str(error).lower()
+    state = error.sqlstate or ""
+
+    def mentions(*fragments):
+        return any(fragment in detail for fragment in fragments)
+
+    if mentions("invalid db_host", "missing postgresql", "invalid connection option"):
+        return "DB01"
+    if mentions("tenant or user not found", "tenant not found", "user not found", "invalid tenant"):
+        return "DB02"
+    if mentions("circuit breaker", "too many authentication", "temporarily banned", "too many failed"):
+        return "DB06"
+    if mentions("project is paused", "tenant is paused", "database is paused"):
+        return "DB07"
+    if state == "28P01" or mentions("password authentication failed", "wrong password",
+                                      "invalid password", "password is incorrect"):
+        return "DB03"
+    if state == "3D000" or ("database " in detail and "does not exist" in detail):
+        return "DB08"
+    if state == "42501" or mentions("permission denied", "insufficient privilege", "row-level security"):
+        return "DB09"
+    if state in {"42P01", "3F000", "42703"}:
+        return "DB04"
+    if mentions("resolve", "translate host", "name or service", "getaddrinfo"):
+        return "DB05"
+    if state == "53300" or mentions("max client", "maxclients", "too many connections",
+                                     "pool size", "connection slots", "max client connections"):
+        return "DB10"
+    if mentions("timed out", "timeout", "deadline exceeded"):
+        return "DB11"
+    if mentions("network is unreachable", "no route to host", "cannot assign requested address"):
+        return "DB12"
+    if mentions("connection refused", "actively refused"):
+        return "DB13"
+    if mentions("ssl", "tls", "certificate verify"):
+        return "DB14"
+    if mentions("scram", "sasl", "server signature"):
+        return "DB15"
+    if state.startswith("28") or mentions("authentication", "auth failed", "not permitted to log in"):
+        return "DB16"
+    if mentions("server closed", "reset by peer", "unexpected eof", "connection is closed"):
+        return "DB17"
+    if state.startswith("08") or mentions("connection failed"):
+        return "DB18"
+    if state.startswith("23"):
+        return "DB19"
+    if state.startswith("42"):
+        return "DB20"
+    return "DB00"
+
+
 @app.errorhandler(DatabaseError)
 def unavailable(error):
-    # Only return fixed support codes. Driver messages may include connection details.
-    detail = str(error).lower()
-    if "invalid db_host" in detail or "missing postgresql" in detail:
-        reason = "DB01"
-    elif "tenant or user not found" in detail:
-        reason = "DB02"
-    elif error.sqlstate == "28P01" or "password authentication failed" in detail:
-        reason = "DB03"
-    elif error.sqlstate in {"42501", "42P01", "3F000", "3D000"}:
-        reason = "DB04"
-    elif "resolve" in detail or "translate host" in detail or "name or service" in detail:
-        reason = "DB05"
-    else:
-        reason = "DB00"
+    reason = database_error_code(error)
     app.logger.error("PostgreSQL %s (%s, SQLSTATE %s)", type(error).__name__, reason,
                      error.sqlstate or "unavailable")
     return render_template("error.html", code=503,
