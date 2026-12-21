@@ -4,6 +4,7 @@ Both submissions contain only the form's CSRF token. Registration must reject
 the missing fields. Login looks up the empty address and must return the form.
 Never print page content, cookies or tokens.
 """
+import json
 import re
 from http.cookiejar import CookieJar
 from html.parser import HTMLParser
@@ -44,6 +45,29 @@ def submit(path, expected):
         return result.status == 200 and expected in body
 
 
+def check_landing():
+    browser = build_opener()
+    for path, marker in [
+        ("/", b"/login?report=lost"), ("/login?report=found", b"/register?report=found"),
+        ("/assets/reunion.svg", b"<svg"), ("/assets/landing.css", b".hero"),
+        ("/assets/install.js", b"beforeinstallprompt"), ("/sw.js", b"offline.html"),
+        ("/offline.html", b"Reopen Kaplag"), ("/manifest.webmanifest", b"standalone"),
+        ("/assets/kaplag-180.png", b"\x89PNG"), ("/assets/kaplag-192.png", b"\x89PNG"),
+        ("/assets/kaplag-512.png", b"\x89PNG"),
+    ]:
+        with browser.open(ORIGIN + path, timeout=20) as page:
+            body = page.read()
+            assert page.status == 200 and page.url == ORIGIN + path and marker in body, path
+            if path == "/":
+                assert b"/manifest.webmanifest" in body and b"data-install" in body
+            if path == "/manifest.webmanifest":
+                assert json.loads(body)["start_url"] == "/"
+            if path == "/sw.js":
+                assert "javascript" in page.headers.get_content_type()
+            print("Public page or asset OK", path, page.headers.get_content_type())
+
+
+check_landing()
 checks = [submit("/register", b"Enter your name, a valid email"),
           submit("/login", b"Check your email and password")]
 if not all(checks):

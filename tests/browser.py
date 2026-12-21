@@ -34,14 +34,28 @@ def inspect(page):
 
 with sync_playwright() as driver:
     browser = driver.chromium.launch(channel="chrome", headless=True)
-    import base64
-    for test_width in [360, 1366]:
-        preview = browser.new_page(viewport={"width": test_width, "height": 850}, reduced_motion="reduce")
-        preview.goto(base + "/", wait_until="networkidle")
-        shot = base64.b64encode(preview.screenshot(type="jpeg", quality=77, full_page=True)).decode()
-        for i in range(0, len(shot), 4000):
-            print("LANDING%d " % test_width + shot[i:i+4000], flush=True)
-        preview.close()
+    # Use empty sessions to check layout and manifest without touching records.
+    preview = browser.new_page(reduced_motion="reduce")
+    preview.goto(base + "/", wait_until="networkidle")
+    devtools = preview.context.new_cdp_session(preview)
+    manifest = devtools.send("Page.getAppManifest")
+    assert not manifest["errors"], manifest["errors"]
+    print("Chromium install diagnostics", devtools.send("Page.getInstallabilityErrors"))
+    for test_width in (320, 360, 390, 425, 560, 741, 768, 851, 920, 1024, 1200, 1366, 1600):
+        preview.set_viewport_size({"width": test_width, "height": 850})
+        dimensions = preview.evaluate("""() => {
+            const lines = el => Math.round(el.offsetHeight / parseFloat(getComputedStyle(el).lineHeight));
+            const heading = document.querySelector('.hero h1');
+            const labels = [...document.querySelectorAll('.choices a')].map(a => {
+                const range = new Range();
+                range.selectNodeContents(a.lastChild);
+                return range.getClientRects().length;
+            });
+            return [lines(heading), ...labels, document.documentElement.scrollWidth];
+        }""")
+        print("Heading lines, label lines and page width at", test_width, dimensions)
+        assert dimensions == [2, 1, 1, test_width]
+    preview.close()
     for width in (360, 1366):
         page = browser.new_page(viewport={"width": width, "height": 850})
         errors = []

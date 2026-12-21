@@ -13,7 +13,7 @@
   const triggers = document.querySelectorAll('[data-install]');
   function setInstalled(installed) {
     triggers.forEach(button => { button.hidden = installed; });
-    document.querySelectorAll('[data-installed]').forEach(el => { el.hidden = !installed; });
+    document.querySelectorAll('[data-install-band]').forEach(el => { el.hidden = installed; });
   }
   setInstalled(standalone.matches || !!navigator.standalone);
   standalone.addEventListener?.('change', () => setInstalled(standalone.matches));

@@ -19,7 +19,7 @@
 .hero { display:grid; grid-template-columns:48% 52%; align-items:center; padding:clamp(54px,5.1vw,86px) 0 clamp(66px,6vw,96px) }
 .kicker { gap:8px; color:var(--accent); text-transform:uppercase; letter-spacing:.135em; font-weight:760; font-size:.79rem }
 .kicker .icon { width:20px; height:20px; stroke-width:2.25 }
-.hero h1 { font-size:clamp(4rem,7.1vw,6.35rem); line-height:1.025; font-weight:810; letter-spacing:-.073em; margin:22px 0 34px }
+.hero h1 { font-size:min(6.75vw,5.7rem); line-height:1.025; font-weight:810; letter-spacing:-.073em; margin:22px 0 34px }
 .hero em { font-style:normal; position:relative; color:var(--accent); white-space:nowrap }
 .hero em svg { width:100%; height:.215em; position:absolute; left:0; bottom:-.045em; z-index:0 }
 .lede { font-size:clamp(1.04rem,1.4vw,1.17rem); line-height:1.65; max-width:445px; margin-right:26px }
@@ -58,7 +58,7 @@
 @media(max-width:1040px) {
   .landing .wrap { width:92% }
   .mast nav { margin-left:0 }
-  .hero h1 { font-size:7.55vw }
+  .hero h1 { font-size:7.05vw }
   .choices { gap:9px }
   .choices .btn { padding:0 16px; font-size:.94rem; gap:7px }
   .steps { gap:14px }
@@ -68,9 +68,12 @@
   .mast nav a { display:none }
   .mast nav { margin-left:auto }
   .hero { grid-template-columns:51% 49% }
-  .hero h1 { font-size:8vw }
-  .choices .btn { min-height:50px; padding:0 13px }
+  .hero h1 { font-size:7.35vw }
+  .choices .btn { min-height:50px; padding:0 11px; font-size:.89rem; letter-spacing:-.015em }
   .steps h3 { font-size:1.19rem }
+}
+@media(min-width:741px) and (max-width:785px) {
+  .choices .icon { display:none }
 }
 @media(max-width:740px) {
   .mast { min-height:72px; gap:16px }
@@ -79,7 +82,7 @@
   .access-links .btn { min-height:41px; padding:0 15px; font-size:.875rem }
   .access-links .icon { display:none }
   .hero { display:flex; flex-direction:column; padding:44px 0 40px; text-align:center }
-  .hero h1 { font-size:clamp(3.3rem,13.8vw,5rem); margin:17px 0 24px }
+  .hero h1 { font-size:min(13.8vw,5rem); margin:17px 0 24px }
   .kicker { font-size:.71rem; justify-content:center }
   .lede { font-size:1rem; margin:auto; max-width:390px; line-height:1.55 }
   .choices { justify-content:center; margin:24px auto 11px; gap:10px }
@@ -99,19 +102,27 @@
   .landing footer .brand { width:100%; justify-content:center }
 }
 @media(max-width:560px) {
-  .mast .access-links .btn { display:none }
+  .mast:has(.get-app:not([hidden])) .access-links .btn { display:none }
+  .mast:not(:has(.get-app:not([hidden]))) nav { display:none }
   .mast .get-app { color:var(--accent); font-size:.875rem; padding:10px 8px; gap:6px }
   .mast .access-links>a:first-child { font-size:.875rem }
   .mast { gap:8px }
 }
-@media(max-width:395px) {
-  .choices .btn { padding:0 12px; font-size:.86rem; gap:5px }
+@media(min-width:851px) and (max-width:930px) {
+  .choices .btn { padding:0 12px; font-size:.9rem; gap:6px }
+}
+@media(max-width:430px) {
+  .choices .btn { padding:0 10px; font-size:.865rem; gap:5px; flex:1 0 auto }
   .mast .get-app { padding:10px 3px }
   .mast .get-app .icon { width:16px }
   .choices .icon { width:16px }
+  .choices { width:100%; gap:8px }
+}
+@media(max-width:380px) {
+  .choices .icon { display:none }
 }
 @media(max-width:350px) {
-  .choices .btn { padding:0 10px }
+  .choices .btn { padding:0 7px; font-size:.83rem }
   .choices .icon,.mast .get-app .icon { display:none }
 }
 @media(prefers-reduced-motion:no-preference) {
