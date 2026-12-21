@@ -1,5 +1,5 @@
 {% macro icon(name) -%}
-<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="/assets/icons.svg#{{ name }}"/></svg>
+<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="/assets/icons.svg?v=2#{{ name }}"/></svg>
 {%- endmacro %}
 
 {% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
@@ -7,6 +7,7 @@
 {% macro input(name, label, type='text', placeholder='', default='', auto='off', limit=150) %}
 <label>{{ label }}
   <span class="input-wrap">
+    {% if name in ('name','email','password','username','confirm_password','code') %}{{ icon({'email':'mail','password':'lock','text':'user'}.get(type,'key') if name!='code' else 'key') }}{% endif %}
     <input type="{{ type }}" name="{{ name }}" autocomplete="{{ auto }}" placeholder="{{ placeholder }}"
       maxlength="{{ limit }}" required {% if type != 'password' %}value="{{ request.form.get(name, default) }}"{% endif %}
       {% if auto == 'new-password' %}minlength="8"{% endif %} {% if name=='code' %}inputmode="numeric" pattern="[0-9]{6}"{% endif %}>
@@ -34,7 +35,7 @@
     <div class="line">{{ state(item) }}<small class="end">{{ item.reported_at.strftime('%b %d, %Y') if item.reported_at }}</small></div>
     <h3>{{ item.title }}</h3>
     <span class="sub">{{ icon('pin') }}{{ item.location or 'No location provided' }}</span>
-    <div class="foot">{{ item.category or 'Other' }}{{ icon('arrow') }}</div>
+    <div class="foot">{{ item.category or 'Other' }}<span>View report {{ icon('arrow') }}</span></div>
   </div>
 </a>
 {% endmacro %}

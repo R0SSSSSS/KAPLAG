@@ -9,9 +9,10 @@
     {{ csrf() }}
     <fieldset><legend>What happened?</legend><div class="pair">
       {% for status in ['lost','found'] %}
-      <label class="choice"><input type="radio" name="status" value="{{ status }}" required {% if request.form.get('status',request.args.get('status','lost'))==status %}checked{% endif %}> I {{ status }} something</label>
+      <label class="choice"><input type="radio" name="status" value="{{ status }}" required {% if request.form.get('status',request.args.get('status','lost'))==status %}checked{% endif %}> {{ icon('search' if status=='lost' else 'return') }} I {{ status }} something</label>
       {% endfor %}
     </div></fieldset>
+    <h2 class="form-heading">Item details</h2>
     <div class="pair">
       {{ input('title','Item name',placeholder='Black backpack',limit=255) }}
       <label>Category<select name="category" required><option value="">Choose category</option>
@@ -23,12 +24,12 @@
       <input type="file" name="image" accept="image/jpeg,image/png,image/webp,image/gif">
     </label>
     <img id="preview" alt="Selected item photo" hidden>
-    <div><h2>Contact details</h2><small>Members can see your name and email on the report.</small></div>
+    <div><h2 class="form-heading">Contact details</h2><small>Members can see your name and email on the report.</small></div>
     <div class="pair">
       {{ input('reporter_name','Your name',default=session.user_name,auto='name') }}
       {{ input('reporter_contact','Email address','email',default=session.email,auto='email') }}
     </div>
-    <div class="line"><button class="btn">Submit for review {{ icon('arrow') }}</button><a class="btn light" href="/">Cancel</a></div>
+    <div class="line"><button class="btn">Submit for review {{ icon('arrow') }} {{ icon('arrow') }}</button><a class="btn light" href="/">Cancel</a></div>
   </form>
 </div>
 {% endblock %}

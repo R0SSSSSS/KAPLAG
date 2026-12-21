@@ -14,7 +14,8 @@
   <link rel="apple-touch-icon" href="/assets/kaplag-180.png">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/assets/mark.svg">
-  <link rel="stylesheet" href="/assets/kaplag.css">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/dm-sans.woff2">
+  <link rel="stylesheet" href="/assets/kaplag.css?v=2">
   <link rel="stylesheet" href="/assets/install.css">
   <script defer src="/assets/kaplag.js"></script>
   <script defer src="/assets/install.js"></script>
@@ -35,12 +36,14 @@
   {% if admin or member %}
     <nav aria-label="Main">
     {% set links = [('admin.dashboard','Review'),('admin.logs','Activity'),('reports.index','Board')] if admin else [('reports.index','Board'),('reports.profile','My reports')] %}
+    {% set symbols = {'admin.dashboard':'shield','admin.logs':'activity','reports.index':'board','reports.profile':'clip','reports.support':'help'} %}
     {% for endpoint,label in links + [('reports.support','Help')] %}
-      <a href="{{ url_for(endpoint) }}" {% if request.endpoint==endpoint %}aria-current="page"{% endif %}>{{ label }}</a>
+      <a href="{{ url_for(endpoint) }}" {% if request.endpoint==endpoint %}aria-current="page"{% endif %}>{{ icon(symbols[endpoint]) }}{{ label }}</a>
     {% endfor %}
     </nav>
     <div class="line end">
       {% if member %}<a href="{{ url_for('reports.report') }}" class="btn">{{ icon('plus') }} Report item</a>{% endif %}
+      {% if admin %}<span class="role-tag">{{ icon('shield') }} Admin</span>{% endif %}
       <form action="{{ '/admin/logout' if admin else '/logout' }}" method="post">{{ csrf() }}<button class="signout" aria-label="Sign out" title="Sign out">{{ icon('exit') }}</button></form>
     </div>
   {% else %}<a class="end" href="/login">Sign in</a>{% endif %}

@@ -37,10 +37,21 @@ with sync_playwright() as driver:
     # Use empty sessions to check layout and manifest without touching records.
     preview = browser.new_page(reduced_motion="reduce")
     preview.goto(base + "/", wait_until="networkidle")
+    assert preview.evaluate("""document.fonts.check('600 16px "DM Sans"')""")
+    assert preview.locator(".still img").evaluate("image => image.naturalWidth > 0")
     devtools = preview.context.new_cdp_session(preview)
     manifest = devtools.send("Page.getAppManifest")
     assert not manifest["errors"], manifest["errors"]
     print("Chromium install diagnostics", devtools.send("Page.getInstallabilityErrors"))
+    import base64
+    def snapshot(tab, name):
+        tab.wait_for_load_state("networkidle")
+        shot = base64.b64encode(tab.screenshot(type="jpeg", quality=75)).decode()
+        for n in range(0, len(shot), 3600):
+            print(f"PROOF{name} " + shot[n:n+3600], flush=True)
+    for proof_width in (1366, 360):
+        preview.set_viewport_size({"width":proof_width, "height":850})
+        snapshot(preview, f"home{proof_width}")
     for test_width in (320, 360, 390, 425, 560, 741, 768, 851, 920, 1024, 1200, 1366, 1600):
         preview.set_viewport_size({"width": test_width, "height": 850})
         dimensions = preview.evaluate("""() => {
@@ -91,6 +102,7 @@ with sync_playwright() as driver:
         page.wait_for_url(base + "/login?report=" + item_type)
         page.goto(base + "/login")
         inspect(page)
+        snapshot(page, f"login{width}")
         page.locator(".reveal").click()
         assert page.locator("[name=password]").get_attribute("type") == "text"
         page.get_by_text("Create an account").click()
@@ -107,6 +119,7 @@ with sync_playwright() as driver:
         page.click(".wide")
         page.wait_for_url(base + "/")
         inspect(page)
+        snapshot(page, f"board{width}")
         assert page.locator(".banner").is_visible()
         assert page.evaluate("""async () => {
           const paths = await Promise.all((await caches.keys()).map(async key =>
@@ -127,7 +140,10 @@ with sync_playwright() as driver:
         page.click("form.stack button.btn")
         page.wait_for_url(base + "/profile")
         inspect(page)
+        snapshot(page, f"profile{width}")
         page.locator(".card").first.click()
+        inspect(page)
+        page.goto(base + "/choose_admin")
         inspect(page)
         page.click(".signout")
         page.wait_for_url(base + "/login")
@@ -137,7 +153,10 @@ with sync_playwright() as driver:
         page.click(".wide")
         page.wait_for_url(base + "/admin")
         inspect(page)
+        snapshot(page, f"review{width}")
         page.get_by_role("button", name="Approve").first.click()
+        page.goto(base + "/admin/logs")
+        inspect(page)
         page.goto(base + "/")
         page.locator(".card").first.wait_for()
         inspect(page)

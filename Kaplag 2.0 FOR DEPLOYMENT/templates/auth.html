@@ -12,15 +12,19 @@
 <section class="poster">
   {{ brand() }}
   <div class="pitch">
-    <p class="eyebrow"><span></span> Community lost &amp; found</p>
-    <h2>Lost it?<br>Let’s <em>find it.</em></h2>
-    <p>Post a report, check nearby finds and help get belongings back to their owners.</p>
+    {% if mode == 'admin' %}
+      <h2>Keep the board<br><em>up to date.</em></h2>
+      <p>Review submissions, check item details and follow every return.</p>
+    {% else %}
+      <h2>Lost something?<br><em>Let’s find it.</em></h2>
+      <p>One community board for missing items and the people who find them.</p>
+    {% endif %}
   </div>
-  <img class="art" src="/assets/find.svg" alt="">
+  <img class="art" src="/assets/belongings.webp" alt="">
 </section>
 <section class="access">
   <div class="auth-form">
-    <div class="small-brand">{{ brand() }}</div>
+    <div class="auth-symbol">{{ icon({'login':'lock','admin':'shield','register':'user','forgot':'mail','verify':'mail','reset':'key'}[mode]) }}</div>
     <h1>{{ heading }}</h1>
     {% if intent and mode in ('login','register') %}
       <p>{{ 'Sign in' if mode=='login' else 'Join Kaplag' }} to report {{ 'an item you lost' if intent=='lost' else 'an item you found' }}.</p>

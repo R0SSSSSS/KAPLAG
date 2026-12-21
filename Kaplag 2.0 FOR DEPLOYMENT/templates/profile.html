@@ -3,8 +3,16 @@
 {% block content %}
 <p class="eyebrow">{{ session.user_name }}</p>
 <h1>My reports</h1><p>Track your submissions from review to return.</p>
+{% if items %}
+<div class="stats" aria-label="Report summary">
+  {% set active = items|rejectattr('claimed')|list %}
+  {% for category, value, symbol in [('Pending review',active|rejectattr('approved')|list|length,'clip'),('On the board',active|selectattr('approved')|list|length,'board'),('Closed',items|length-active|length,'check-circle')] %}
+    <div><span>{{ icon(symbol) }}</span><strong>{{ value }}</strong><small>{{ category }}</small></div>
+  {% endfor %}
+</div>
+{% endif %}
 <div class="grid">
   {% for item in items %}{{ card(item) }}
-  {% else %}<div class="empty"><h2>No reports yet</h2><a href="/report">Create your first report</a></div>{% endfor %}
+  {% else %}<div class="empty">{{ icon('clip') }}<h2>No reports yet</h2><p>Reports you submit will appear here.</p><a class="btn light" href="/report">Create your first report</a></div>{% endfor %}
 </div>
 {% endblock %}

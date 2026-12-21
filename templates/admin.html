@@ -3,16 +3,19 @@
 {% block content %}
 <p class="eyebrow">Administration</p><h1>Review reports</h1>
 <p>Check the details and photo before making a report visible.</p>
+<div class="toolbar">
 <nav class="tabs" aria-label="Review status">
   {% for value,label in [('pending','Pending'),('live','Live'),('closed','Closed'),('all','All')] %}
   <a href="/admin?view={{ value }}" {% if view==value %}aria-current="page"{% endif %}>{{ label }}</a>
   {% endfor %}
 </nav>
-<div class="queue">
+<small>{{ items|length }} report{{ 's' if items|length != 1 }}</small>
+</div>
+<div class="queue review-list">
 {% for item in items %}
 <article>
   <a class="summary" href="/item/{{ item.id }}">{{ photo(item) }}
-    <div><div class="line">{{ state(item) }}</div><h3>{{ item.title }}</h3><small>{{ item.location }} · {{ item.reporter_name }} · {{ item.reported_at.strftime('%b %d') if item.reported_at }}</small></div>
+    <div><div class="line">{{ state(item) }}</div><h3>{{ item.title }}</h3><small>{{ icon('pin') }} {{ item.location }} · {{ item.reporter_name }} · {{ item.reported_at.strftime('%b %d, %Y') if item.reported_at }}</small></div>
   </a>
   <div class="line">
     <a href="/item/{{ item.id }}" class="btn light">Details</a>
@@ -22,6 +25,6 @@
     </form>
   </div>
 </article>
-{% else %}<div class="empty"><h2>Nothing here yet</h2><p>No reports match this status.</p></div>{% endfor %}
+{% else %}<div class="empty">{{ icon('check-circle' if view=='pending' else 'clip') }}<h2>{{ 'All caught up' if view=='pending' else 'No reports here' }}</h2><p>{{ 'There are no reports waiting for review.' if view=='pending' else 'No reports match this status.' }}</p></div>{% endfor %}
 </div>
 {% endblock %}
