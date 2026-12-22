@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="Kaplag" Language="1033" Version="$(var.Version)" Manufacturer="Kaplag"
+           UpgradeCode="10E448CA-556B-4F05-A38F-8EA8822AE716">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perUser" InstallPrivileges="limited" />
+    <MajorUpgrade DowngradeErrorMessage="A newer version of Kaplag is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+    <Icon Id="Kaplag.ico" SourceFile="Kaplag.ico" />
+    <Property Id="ARPPRODUCTICON" Value="Kaplag.ico" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/R0SSSSSS/KAPLAG" />
+    <Condition Message="Kaplag requires 64-bit Windows 10 or later.">Installed OR VersionNT64</Condition>
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramMenuFolder"/>
+      <Directory Id="LocalAppDataFolder">
+        <Directory Id="Programs" Name="Programs">
+          <Directory Id="INSTALLFOLDER" Name="Kaplag">
+            <Component Id="KaplagClient" Guid="365F271B-39B2-49FB-B011-FD150760F3A2" Win64="yes">
+              <File Id="KaplagExe" Source="$(var.Files)\Kaplag.exe" />
+              <File Source="$(var.Files)\Kaplag.exe.config" />
+              <File Source="$(var.Files)\Microsoft.Web.WebView2.Core.dll" />
+              <File Source="$(var.Files)\Microsoft.Web.WebView2.WinForms.dll" />
+              <File Source="$(var.Files)\WebView2Loader.dll" />
+              <File Source="$(var.Files)\README.txt" />
+              <File Source="$(var.Files)\WebView2-LICENSE.txt" />
+              <Shortcut Id="StartMenu" Directory="ProgramMenuFolder" Name="Kaplag" WorkingDirectory="INSTALLFOLDER"
+                        Target="[#KaplagExe]" Icon="Kaplag.ico" Advertise="no" />
+              <RegistryValue Root="HKCU" Key="Software\Kaplag" Name="Version" Type="string" Value="[ProductVersion]" KeyPath="yes"/>
+              <RemoveFolder Id="RemoveKaplag" Directory="INSTALLFOLDER" On="uninstall"/>
+            </Component>
+          </Directory>
+        </Directory>
+      </Directory>
+    </Directory>
+    <Feature Id="App" Title="Kaplag" Level="1">
+      <ComponentRef Id="KaplagClient"/>
+    </Feature>
+  </Product>
+</Wix>

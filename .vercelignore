@@ -6,3 +6,6 @@ docs/
 *.md
 .venv/
 instance/
+desktop/
+tools/
+dist/

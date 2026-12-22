@@ -1,0 +1,58 @@
+name: Build Kaplag downloads
+on:
+  push:
+    branches: [kaplag-downloads, main]
+    paths: [desktop/VERSION, '.github/workflows/downloads.yml', 'desktop/**', 'tools/package_web.py', 'docs/web-setup.md']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Build the desktop client and installer
+        shell: pwsh
+        run: ./desktop/Build.ps1
+      - name: Start portable and installed apps in a clean profile
+        shell: pwsh
+        run: ./desktop/Test-Windows.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: dist/Kaplag-Windows-*
+          if-no-files-found: error
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Bundle the web app and test the extracted copy
+        run: |
+          python tools/sync_vercel.py --check
+          python tools/package_web.py
+          unzip -q dist/Kaplag-Web.zip -d "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP/Kaplag-Web"
+          python -m pip install -r requirements.txt
+          python -m unittest discover -s tests -v
+          node --check public/assets/install.js
+          python - <<'PY'
+          from app import app
+          with app.test_client() as client:
+              for route in ("/", "/register", "/login", "/admin/login", "/manifest.webmanifest", "/sw.js"):
+                  assert client.get(route).status_code == 200, route
+          print("Verified public pages from unzipped web app")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web
+          path: dist/Kaplag-Web.zip
+          if-no-files-found: error
