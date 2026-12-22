@@ -43,7 +43,7 @@ namespace Kaplag
 
         const string HomeUrl = "https://kaplag.vercel.app/";
         const string RuntimePage = "https://developer.microsoft.com/microsoft-edge/webview2/";
-        readonly WebView2 browser = new WebView2 { Dock = DockStyle.Fill, Visible = false };
+        readonly WebView2 browser = new WebView2 { Dock = DockStyle.Fill };
         readonly ToolStripButton back = new ToolStripButton("Back");
         readonly ToolStripButton forward = new ToolStripButton("Forward");
         readonly ToolStripButton refresh = new ToolStripButton("Reload");
@@ -57,6 +57,7 @@ namespace Kaplag
         };
         readonly bool test;
         readonly string profile;
+        readonly Timer startup = new Timer { Interval = 30000 };
         int step;
         public int Result { get; private set; }
 
@@ -95,8 +96,15 @@ namespace Kaplag
             message.Text = "Opening Kaplag…";
             status.Controls.Add(message);
             status.Controls.Add(retry);
-            Controls.Add(browser);
             Controls.Add(status);
+            Controls.Add(browser);
+            startup.Tick += (s,e) => {
+                startup.Stop();
+                if (IsDisposed) return;
+                browser.CoreWebView2?.Stop();
+                Failure("Kaplag is taking longer than expected. Check your internet connection and try again.");
+            };
+            FormClosed += (s,e) => startup.Dispose();
             Controls.Add(bar);
             Shown += (s,e) => StartBrowser();
         }
@@ -119,6 +127,7 @@ namespace Kaplag
 
         void Failure(string text)
         {
+            startup.Stop();
             if (test) { Checkpoint(text); Result = 20 + step; BeginInvoke(new Action(Close)); return; }
             message.Text = text;
             browser.Visible = false;
@@ -144,6 +153,7 @@ namespace Kaplag
                 core.Settings.IsGeneralAutofillEnabled = false;
                 core.Settings.UserAgent += " KaplagDesktop/1.0";
                 core.NavigationStarting += (s,e) => {
+                    Checkpoint("navigation started; allowed = " + Trusted(e.Uri));
                     if (Trusted(e.Uri)) return;
                     e.Cancel = true;
                     if (e.IsUserInitiated && Uri.TryCreate(e.Uri, UriKind.Absolute, out var uri)
@@ -165,9 +175,11 @@ namespace Kaplag
                     if (e.ProcessFailedKind == CoreWebView2ProcessFailedKind.BrowserProcessExited)
                         Failure("The browser stopped. Please reopen Kaplag.");
                 };
+                if (test)
+                    core.DOMContentLoaded += (s,e) => Checkpoint("page content loaded");
                 core.NavigationCompleted += Loaded;
                 refresh.Enabled = home.Enabled = true;
-                GoHome();
+                BeginInvoke(new Action(GoHome));
             }
             catch (WebView2RuntimeNotFoundException)
             {
@@ -181,12 +193,26 @@ namespace Kaplag
             }
         }
 
-        void GoHome() { browser.CoreWebView2?.Navigate(HomeUrl); }
+        void GoHome()
+        {
+            if (browser.CoreWebView2 == null) return;
+            Checkpoint("requesting homepage");
+            browser.Visible = true;
+            if (status.Visible)
+            {
+                retry.Visible = false;
+                message.Text = "Opening Kaplag…";
+                startup.Start();
+            }
+            browser.CoreWebView2.Navigate(HomeUrl);
+            Checkpoint("homepage requested");
+        }
 
         async void Loaded(object sender, CoreWebView2NavigationCompletedEventArgs e)
         {
             Checkpoint("navigation step " + step + " " + e.WebErrorStatus);
             if (IsDisposed || e.WebErrorStatus == CoreWebView2WebErrorStatus.OperationCanceled) return;
+            startup.Stop();
             if (!e.IsSuccess)
             {
                 Failure("Kaplag could not load. Check your connection and try again.");
