@@ -28,6 +28,21 @@ jobs:
   web:
     runs-on: ubuntu-latest
     timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: kaplag_test
+          POSTGRES_PASSWORD: disposable
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd="pg_isready -U postgres -d kaplag_test"
+          --health-interval=4s --health-timeout=4s --health-retries=20
+    env:
+      DB_NAME: kaplag_test
+      DB_HOST: 127.0.0.1
+      DB_PORT: "5432"
+      DB_USER: kaplag_app
     steps:
       - uses: actions/checkout@v5
         with:
@@ -42,6 +57,10 @@ jobs:
           unzip -q dist/Kaplag-Web.zip -d "$RUNNER_TEMP"
           cd "$RUNNER_TEMP/Kaplag-Web"
           python -m pip install -r requirements.txt
+          python tests/init_postgres.py
+      - name: Exercise accounts and reports on disposable PostgreSQL
+        run: |
+          cd "$RUNNER_TEMP/Kaplag-Web"
           python -m unittest discover -s tests -v
           node --check public/assets/install.js
           python - <<'PY'

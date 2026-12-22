@@ -1,14 +1,27 @@
-# Kaplag for Supabase and Vercel
+# Kaplag · Community lost and found
+
+[Open Kaplag](https://kaplag.vercel.app/) · [All releases](https://github.com/R0SSSSSS/KAPLAG/releases) · [How it works](docs/build.md)
+
+Search lost and found reports, post an item, and arrange its return. Members sign in to see the board. An administrator reviews reports before they appear.
+
+## Download Kaplag
+
+| Choose a version | How to use it |
+| --- | --- |
+| [Windows installer · x64](https://github.com/R0SSSSSS/KAPLAG/releases/latest/download/Kaplag-Windows-x64.msi) | Run the MSI, then open **Kaplag** from the Start menu. |
+| [Windows portable · x64](https://github.com/R0SSSSSS/KAPLAG/releases/latest/download/Kaplag-Windows-Portable-x64.zip) | Extract the whole ZIP. Run **Kaplag.exe** inside the Kaplag folder. |
+| [Web app source · ZIP](https://github.com/R0SSSSSS/KAPLAG/releases/latest/download/Kaplag-Web.zip) | For developers hosting a separate copy. Extract it and follow the enclosed README. |
+| [Install through a browser](https://kaplag.vercel.app/) | Use **Install app** on the homepage or **Install Kaplag** in Help. On iPhone, use Safari’s Share menu and **Add to Home Screen**. |
+
+Windows builds use the live website and require 64-bit Windows 10 or 11, .NET Framework 4.8, [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) and internet access. Sign in with your usual Kaplag account. Your desktop session is separate from your browser.
+
+The Windows files are unsigned. Compare the download with [SHA256SUMS.txt](https://github.com/R0SSSSSS/KAPLAG/releases/latest/download/SHA256SUMS.txt) using PowerShell, for example `Get-FileHash .\Kaplag-Windows-x64.msi -Algorithm SHA256`. If your device requires a signed installer, use the browser version.
+
+## Build and host your own copy
+
+Read the [architecture and build guide](docs/build.md) for the Windows and web builds. Only developers running a separate server need the database steps below. The official Windows app and browser installation already connect to Kaplag.
 
 Kaplag uses the Flask sign-in screens, Werkzeug password hashes, admin moderation and recovery emails. PostgreSQL stores the data, including photos. Member accounts live in `kaplag.users`. Supabase Auth and Storage are separate services and are not used here.
-
-## Homepage and installation
-
-Guests at `/` see the landing page. Signing in opens the board unless the visitor selected a lost or found report. That choice carries through registration and sign-in. The public homepage works without a database connection.
-
-Open the HTTPS site and select **Install app** on the homepage or **Install Kaplag** in Help. The app uses the same accounts and reports in a standalone window. On iPhone or iPad, use Safari’s Share menu and Add to Home Screen. The service worker stores only the static offline notice. Viewing records and submitting forms require a connection.
-
-The landing page and install support require no new environment variables, SQL or setup steps for an existing installation.
 
 ## 1. Create a test database
 
@@ -19,9 +32,9 @@ The landing page and install support require no new environment variables, SQL o
 
 The script creates a private schema, a limited login role and five tables. It stops if the schema or role already exists. It does not transfer MySQL data. See [existing data and credential recovery](docs/upgrade.md) if needed.
 
-## 2. Configure only the branch preview
+## 2. Configure the Vercel preview
 
-In [Kaplag's Vercel settings](https://vercel.com/ross-c7f9/kaplag/settings/environment-variables), add the following values to **Preview**, scoped to **kaplag-supabase**. Keep Production values separate.
+In your Vercel project's environment settings, add the following values to **Preview**, scoped to your test branch. Keep Production values separate.
 
 | Name | Where to get the value |
 | --- | --- |

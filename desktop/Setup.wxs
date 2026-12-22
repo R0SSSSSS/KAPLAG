@@ -12,8 +12,7 @@
     <Directory Id="TARGETDIR" Name="SourceDir">
       <Directory Id="ProgramMenuFolder"/>
       <Directory Id="LocalAppDataFolder">
-        <Directory Id="Programs" Name="Programs">
-          <Directory Id="INSTALLFOLDER" Name="Kaplag">
+        <Directory Id="INSTALLFOLDER" Name="Kaplag Desktop">
             <Component Id="KaplagClient" Guid="365F271B-39B2-49FB-B011-FD150760F3A2" Win64="yes">
               <File Id="KaplagExe" Source="$(var.Files)\Kaplag.exe" />
               <File Source="$(var.Files)\Kaplag.exe.config" />
@@ -27,7 +26,6 @@
               <RegistryValue Root="HKCU" Key="Software\Kaplag" Name="Version" Type="string" Value="[ProductVersion]" KeyPath="yes"/>
               <RemoveFolder Id="RemoveKaplag" Directory="INSTALLFOLDER" On="uninstall"/>
             </Component>
-          </Directory>
         </Directory>
       </Directory>
     </Directory>

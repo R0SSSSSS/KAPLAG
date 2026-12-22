@@ -26,7 +26,7 @@ namespace Kaplag
 
     internal sealed class KaplagWindow : Form
     {
-        const string Site = "https://kaplag.vercel.app/";
+        const string HomeUrl = "https://kaplag.vercel.app/";
         const string RuntimePage = "https://developer.microsoft.com/microsoft-edge/webview2/";
         readonly WebView2 browser = new WebView2 { Dock = DockStyle.Fill, Visible = false };
         readonly ToolStripButton back = new ToolStripButton("Back");
@@ -74,7 +74,7 @@ namespace Kaplag
             forward.Click += (s,e) => { if (browser.CanGoForward) browser.GoForward(); };
             refresh.Click += (s,e) => { if (browser.Visible) browser.Reload(); else GoHome(); };
             home.Click += (s,e) => GoHome();
-            external.Click += (s,e) => OpenOutside(Site);
+            external.Click += (s,e) => OpenOutside(HomeUrl);
             retry.Click += (s,e) => { if (browser.CoreWebView2 == null) StartBrowser(); else GoHome(); };
             bar.Items.AddRange(new ToolStripItem[] { back, forward, refresh, home, external });
             message.Text = "Opening Kaplag…";
@@ -90,7 +90,7 @@ namespace Kaplag
         {
             return Uri.TryCreate(target, UriKind.Absolute, out var uri) &&
                    uri.Scheme == Uri.UriSchemeHttps && uri.IsDefaultPort &&
-                   uri.Host == "kaplag.vercel.app" && uri.UserInfo.Length == 0;
+                   uri.Host == new Uri(HomeUrl).Host && uri.UserInfo.Length == 0;
         }
 
         void OpenOutside(string target)
@@ -160,7 +160,7 @@ namespace Kaplag
             }
         }
 
-        void GoHome() { browser.CoreWebView2?.Navigate(Site); }
+        void GoHome() { browser.CoreWebView2?.Navigate(HomeUrl); }
 
         async void Loaded(object sender, CoreWebView2NavigationCompletedEventArgs e)
         {
@@ -182,8 +182,8 @@ namespace Kaplag
                 string[] selectors = { ".hero h1", "form input[name=email]", "form input[name=username]" };
                 var found = await core.ExecuteScriptAsync("!!document.querySelector('" + selectors[step] + "')");
                 if (found != "true") { Failure("Missing page"); return; }
-                if (step == 0) { step++; core.Navigate(Site + "login"); }
-                else if (step == 1) { step++; core.Navigate(Site + "admin"); }
+                if (step == 0) { step++; core.Navigate(HomeUrl + "login"); }
+                else if (step == 1) { step++; core.Navigate(HomeUrl + "admin"); }
                 else { Result = 0; Close(); }
             }
             catch (Exception) { if (!IsDisposed) Failure("Check failed"); }

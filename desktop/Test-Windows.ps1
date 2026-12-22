@@ -3,7 +3,7 @@ $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted') { throw 'Use a disposable GitHub-hosted runner' }
 $dist = Join-Path $PSScriptRoot '..\dist'
-$folder = Join-Path $env:LOCALAPPDATA 'Programs\Kaplag'
+$folder = Join-Path $env:LOCALAPPDATA 'Kaplag Desktop'
 $msi = (Resolve-Path (Join-Path $dist 'Kaplag-Windows-x64.msi')).Path
 if (Test-Path -LiteralPath $folder) { throw 'Kaplag already installed' }
 function Test-KaplagWindow([string] $Exe) {
