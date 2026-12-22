@@ -7,8 +7,16 @@ $folder = Join-Path $env:LOCALAPPDATA 'Kaplag Desktop'
 $msi = (Resolve-Path (Join-Path $dist 'Kaplag-Windows-x64.msi')).Path
 if (Test-Path -LiteralPath $folder) { throw 'Kaplag already installed' }
 function Test-KaplagWindow([string] $Exe) {
-    $p = Start-Process -FilePath $Exe -ArgumentList '--smoke-test' -WindowStyle Hidden -PassThru
-    if (!$p.WaitForExit(90000)) { $p.Kill(); throw 'Window check timed out' }
+    $output = Join-Path $env:RUNNER_TEMP 'kaplag-ui-check.txt'
+    Write-Host "Launching $Exe"
+    $p = Start-Process -FilePath $Exe -ArgumentList '--smoke-test' -WindowStyle Hidden -PassThru -RedirectStandardOutput $output
+    if (!$p.WaitForExit(60000)) {
+        Write-Host "Window status: $($p.MainWindowTitle) $($p.Responding)"
+        $p.Kill()
+        Get-Content -LiteralPath $output
+        throw 'Window check timed out'
+    }
+    Get-Content -LiteralPath $output
     if ($p.ExitCode -ne 0) { throw "App returned $($p.ExitCode). Codes 20, 21 and 22 cover startup, login and admin redirect." }
     Write-Host "Verified homepage, login and protected admin redirect in $Exe"
 }
@@ -32,6 +40,13 @@ if ($install.ExitCode -ne 0) {
     throw "MSI install code $($install.ExitCode)"
 }
 try {
+    foreach ($file in Get-ChildItem -LiteralPath (Join-Path $testPath 'Kaplag') -File) {
+        $installedFile = Join-Path $folder $file.Name
+        if ((Get-FileHash -LiteralPath $installedFile).Hash -ne (Get-FileHash -LiteralPath $file.FullName).Hash) {
+            throw "Installed file differs: $($file.Name)"
+        }
+    }
+    Write-Host 'Verified the MSI installed identical binaries'
     Test-KaplagWindow (Join-Path $folder 'Kaplag.exe')
     $menu = [Environment]::GetFolderPath('Programs')
     if (!(Test-Path -LiteralPath (Join-Path $menu 'Kaplag.lnk'))) { throw 'Start menu shortcut missing' }

@@ -16,9 +16,18 @@ namespace Kaplag
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             bool test = args.Length == 1 && args[0] == "--smoke-test";
+            if (test)
+            {
+                Application.ThreadException += (s, e) => {
+                    Console.WriteLine("Window error: " + e.Exception.GetType().Name);
+                    Environment.Exit(99);
+                };
+                Console.WriteLine("Kaplag smoke check started");
+            }
             using (var window = new KaplagWindow(test))
             {
                 Application.Run(window);
+                if (test) Console.WriteLine("Kaplag window closed");
                 return window.Result;
             }
         }
@@ -26,6 +35,12 @@ namespace Kaplag
 
     internal sealed class KaplagWindow : Form
     {
+        void Checkpoint(string action)
+        {
+            if (test)
+                Console.WriteLine("Kaplag test: " + action);
+        }
+
         const string HomeUrl = "https://kaplag.vercel.app/";
         const string RuntimePage = "https://developer.microsoft.com/microsoft-edge/webview2/";
         readonly WebView2 browser = new WebView2 { Dock = DockStyle.Fill, Visible = false };
@@ -104,7 +119,7 @@ namespace Kaplag
 
         void Failure(string text)
         {
-            if (test) { Result = 20 + step; Close(); return; }
+            if (test) { Checkpoint(text); Result = 20 + step; BeginInvoke(new Action(Close)); return; }
             message.Text = text;
             browser.Visible = false;
             retry.Visible = status.Visible = true;
@@ -116,10 +131,12 @@ namespace Kaplag
             message.Text = "Opening Kaplag…";
             try
             {
+                Checkpoint("creating WebView2 environment");
                 var environment = await CoreWebView2Environment.CreateAsync(null, profile);
                 if (IsDisposed) return;
                 await browser.EnsureCoreWebView2Async(environment);
                 if (IsDisposed) return;
+                Checkpoint("WebView2 ready");
                 var core = browser.CoreWebView2;
                 core.Settings.AreHostObjectsAllowed = false;
                 core.Settings.IsWebMessageEnabled = false;
@@ -144,6 +161,10 @@ namespace Kaplag
                     forward.Enabled = core.CanGoForward;
                 };
                 core.DocumentTitleChanged += (s,e) => Text = core.DocumentTitle;
+                core.ProcessFailed += (s,e) => {
+                    if (e.ProcessFailedKind == CoreWebView2ProcessFailedKind.BrowserProcessExited)
+                        Failure("The browser stopped. Please reopen Kaplag.");
+                };
                 core.NavigationCompleted += Loaded;
                 refresh.Enabled = home.Enabled = true;
                 GoHome();
@@ -164,6 +185,7 @@ namespace Kaplag
 
         async void Loaded(object sender, CoreWebView2NavigationCompletedEventArgs e)
         {
+            Checkpoint("navigation step " + step + " " + e.WebErrorStatus);
             if (IsDisposed || e.WebErrorStatus == CoreWebView2WebErrorStatus.OperationCanceled) return;
             if (!e.IsSuccess)
             {
@@ -182,9 +204,10 @@ namespace Kaplag
                 string[] selectors = { ".hero h1", "form input[name=email]", "form input[name=username]" };
                 var found = await core.ExecuteScriptAsync("!!document.querySelector('" + selectors[step] + "')");
                 if (found != "true") { Failure("Missing page"); return; }
+                Checkpoint("verified step " + step);
                 if (step == 0) { step++; core.Navigate(HomeUrl + "login"); }
                 else if (step == 1) { step++; core.Navigate(HomeUrl + "admin"); }
-                else { Result = 0; Close(); }
+                else { Result = 0; BeginInvoke(new Action(Close)); }
             }
             catch (Exception) { if (!IsDisposed) Failure("Check failed"); }
         }
