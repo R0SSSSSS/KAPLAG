@@ -13,3 +13,7 @@ instance/
 *.log
 .DS_Store
 legacy_uploads/
+/dist/
+/desktop/bin/
+/desktop/obj/
+/desktop/Kaplag.ico

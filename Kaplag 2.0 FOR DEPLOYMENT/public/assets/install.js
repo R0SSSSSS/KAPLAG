@@ -6,7 +6,7 @@
   }
 
   const guide = document.querySelector('#install-guide');
-  if (!guide) return;
+  if (!guide || navigator.userAgent.includes('KaplagDesktop/')) return;
 
   let offer;
   const standalone = window.matchMedia('(display-mode: standalone)');
